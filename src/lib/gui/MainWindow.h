@@ -1,5 +1,5 @@
 /*
- * Deskflow -- mouse and keyboard sharing utility
+ * KVMspace -- mouse and keyboard sharing utility
  * SPDX-FileCopyrightText: (C) 2025 Deskflow Developers
  * SPDX-FileCopyrightText: (C) 2024 - 2026 Chris Rizzitello <sithord48@gmail.com>
  * SPDX-FileCopyrightText: (C) 2012 - 2024 Synergy App Ltd
@@ -29,7 +29,7 @@ class QAction;
 class QMenu;
 class QLocalServer;
 
-class DeskflowApplication;
+class KVMspaceApplication;
 class LogDock;
 class StatusBar;
 
@@ -37,17 +37,17 @@ namespace Ui {
 class MainWindow;
 }
 
-namespace deskflow::gui::ipc {
+namespace kvmspace::gui::ipc {
 class DaemonIpcClient;
 }
 
 class MainWindow : public QMainWindow
 {
-  using ConnectionState = deskflow::core::ConnectionState;
+  using ConnectionState = kvmspace::core::ConnectionState;
   using CoreMode = Settings::CoreMode;
-  using CoreProcess = deskflow::gui::CoreProcess;
-  using NetworkMonitor = deskflow::gui::NetworkMonitor;
-  using ProcessState = deskflow::core::ProcessState;
+  using CoreProcess = kvmspace::gui::CoreProcess;
+  using NetworkMonitor = kvmspace::gui::NetworkMonitor;
+  using ProcessState = kvmspace::core::ProcessState;
 
   Q_OBJECT
 
@@ -119,7 +119,7 @@ private:
   void applyConfig();
   void setTrayIcon();
   void handleUnrecognisedClient(const QString &clientName);
-  void handleConnectionRefused(deskflow::core::ConnectionRefusal reason);
+  void handleConnectionRefused(kvmspace::core::ConnectionRefusal reason);
   void handlePeerFingerprint(const QString &fingerprint);
   void handleMissingKeyboardLayouts(const QString &layouts);
   void closeEvent(QCloseEvent *event) override;
@@ -165,7 +165,7 @@ private:
 
   void serverClientsChanged(const QStringList &clients);
 
-  inline static const auto m_guiSocketName = QStringLiteral("deskflow-gui");
+  inline static const auto m_guiSocketName = QStringLiteral("kvmspace-gui");
   inline static const auto m_nameRegEx = QRegularExpression(QStringLiteral("^[\\w\\-_\\.]{0,255}$"));
 
   VersionChecker m_versionChecker;
@@ -173,7 +173,7 @@ private:
   bool m_saveOnExit = true;
   bool m_clientErrorVisible = false;
   ServerConfig m_serverConfig;
-  deskflow::gui::CoreProcess m_coreProcess;
+  kvmspace::gui::CoreProcess m_coreProcess;
   QSet<QString> m_ignoredClients;
   bool m_newClientPromptShowing = false;
   bool m_serverConfigDialogVisible = false;
@@ -182,7 +182,7 @@ private:
   QStringList m_checkedServers;
   QSystemTrayIcon *m_trayIcon = nullptr;
   QLocalServer *m_guiDupeChecker = nullptr;
-  deskflow::gui::ipc::DaemonIpcClient *m_daemonIpcClient = nullptr;
+  kvmspace::gui::ipc::DaemonIpcClient *m_daemonIpcClient = nullptr;
 
   LogDock *m_logDock;
   StatusBar *m_statusBar = nullptr;

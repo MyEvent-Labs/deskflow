@@ -1,16 +1,16 @@
 /*
- * Deskflow -- mouse and keyboard sharing utility
+ * KVMspace -- mouse and keyboard sharing utility
  * SPDX-FileCopyrightText: (C) 2026 Red Hat, Inc.
  * SPDX-License-Identifier: GPL-2.0-only WITH LicenseRef-OpenSSL-Exception
  */
 
 #pragma once
 
-#include "deskflow/ClipboardTypes.h"
-#include "deskflow/IClipboard.h"
+#include "kvmspace/ClipboardTypes.h"
+#include "kvmspace/IClipboard.h"
 #include <mutex>
 
-namespace deskflow {
+namespace kvmspace {
 
 //! EI/Portal clipboard implementation
 /*!
@@ -51,4 +51,4 @@ private:
   std::string m_data[static_cast<int>(Format::TotalFormats)] = {"", "", ""};
 };
 
-} // namespace deskflow
+} // namespace kvmspace

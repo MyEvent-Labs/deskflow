@@ -1,18 +1,18 @@
 /*
- * Deskflow -- mouse and keyboard sharing utility
+ * KVMspace -- mouse and keyboard sharing utility
  * SPDX-FileCopyrightText: (C) 2026 Synergy App Ltd
  * SPDX-License-Identifier: GPL-2.0-only WITH LicenseRef-OpenSSL-Exception
  */
 
 #pragma once
 
-#include "deskflow/IClipboard.h"
+#include "kvmspace/IClipboard.h"
 
 #include <QByteArray>
 
 #include <libportal/portal.h>
 
-namespace deskflow {
+namespace kvmspace {
 
 class EiClipboard;
 
@@ -60,4 +60,4 @@ private:
   static QByteArray bmpToDib(const QByteArray &bmp);
 };
 
-} // namespace deskflow
+} // namespace kvmspace

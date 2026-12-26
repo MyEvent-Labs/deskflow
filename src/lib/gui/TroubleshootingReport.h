@@ -1,5 +1,5 @@
 /*
- * Deskflow -- mouse and keyboard sharing utility
+ * KVMspace -- mouse and keyboard sharing utility
  * SPDX-FileCopyrightText: (C) 2026 MyEvent Labs
  * SPDX-License-Identifier: GPL-2.0-only WITH LicenseRef-OpenSSL-Exception
  */
@@ -10,7 +10,7 @@
 #include <QPair>
 #include <QString>
 
-namespace deskflow::gui {
+namespace kvmspace::gui {
 
 /**
  * @brief What the main window knows and the report cannot work out by itself
@@ -58,4 +58,4 @@ private:
   static QString settingsSection();
 };
 
-} // namespace deskflow::gui
+} // namespace kvmspace::gui

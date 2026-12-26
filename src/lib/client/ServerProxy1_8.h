@@ -1,5 +1,5 @@
 /*
- * Deskflow -- mouse and keyboard sharing utility
+ * KVMspace -- mouse and keyboard sharing utility
  * SPDX-FileCopyrightText: (C) 2026 Synergy App Ltd
  * SPDX-License-Identifier: GPL-2.0-only WITH LicenseRef-OpenSSL-Exception
  */
@@ -7,7 +7,7 @@
 #pragma once
 
 #include "client/ServerProxy1_7.h"
-#include "deskflow/KeyboardLayoutManager.h"
+#include "kvmspace/KeyboardLayoutManager.h"
 
 #include <string>
 #include <string_view>
@@ -16,7 +16,7 @@
 class ServerProxy1_8 : public ServerProxy1_7
 {
 public:
-  ServerProxy1_8(Client *client, deskflow::IStream *stream, IEventQueue *events);
+  ServerProxy1_8(Client *client, kvmspace::IStream *stream, IEventQueue *events);
   ~ServerProxy1_8() override = default;
 
 protected:
@@ -29,5 +29,5 @@ private:
 
   std::string m_serverLayout;
   bool m_isUserNotifiedAboutLayoutSyncError = false;
-  deskflow::KeyboardLayoutManager m_layoutManager;
+  kvmspace::KeyboardLayoutManager m_layoutManager;
 };

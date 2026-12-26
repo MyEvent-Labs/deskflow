@@ -1,17 +1,13 @@
-# Deskflow
+# KVMspace
 
-Deskflow is a free and open source keyboard and mouse sharing app. Use the keyboard, mouse, or trackpad of one computer to control nearby computers, and work seamlessly between them.
+KVMspace shares one keyboard and mouse between the computers on your desk. It is made by MyEvent Labs.
 
-[Homepage](https://deskflow.org) [Code](https://github.com/deskflow/deskflo)
+[Website](https://kvmspace.myevent-labs.io) [Code](https://github.com/MyEvent-Labs/kvmspace)
 
-## Getting help online
+## Getting help
 
- - View the [wiki](https://github.com/deskflow/deskflow/wiki) Online resource
-
-### Chat with us
- - Main discussion on Matrix: [`#deskflow:matrix.org`](https://matrix.to/#/#deskflow:matrix.org) ([Matrix clients](https://matrix.org/ecosystem/clients/))
- - Discussion also happens on IRC: `#deskflow` or `#deskflow-dev` on [Libera Chat](https://libera.chat/)
- - Start a [new discussion](https://github.com/deskflow/deskflow/discussions) on our GitHub project.
+ - Setup steps are on the [website](https://kvmspace.myevent-labs.io/#setup).
+ - Report a problem on the [issue tracker](https://github.com/MyEvent-Labs/kvmspace/issues). Use Help > Copy Troubleshooting Report in the app and paste the report into the issue.
 
 ## Reporting security issues
 

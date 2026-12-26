@@ -1,5 +1,5 @@
 /*
- * Deskflow -- mouse and keyboard sharing utility
+ * KVMspace -- mouse and keyboard sharing utility
  * SPDX-FileCopyrightText: (C) 2025 Chris Rizzitello <sithlord48@gmail.com>
  * SPDX-FileCopyrightText: (C) 2012 - 2016 Synergy App Ltd
  * SPDX-FileCopyrightText: (C) 2002 Chris Schoeneman
@@ -132,11 +132,11 @@ void MSWindowsClipboardTests::getNonEmptyText()
   QCOMPARE(clipboard.get(IClipboard::Format::Text), m_testString);
 }
 
-void MSWindowsClipboardTests::isOwnedByDeskflow()
+void MSWindowsClipboardTests::isOwnedByKVMspace()
 {
   MSWindowsClipboard clipboard(NULL);
   QVERIFY(clipboard.open(0));
-  QVERIFY(clipboard.isOwnedByDeskflow());
+  QVERIFY(clipboard.isOwnedByKVMspace());
 }
 
 void MSWindowsClipboardTests::normalisesMalformedMacBitmap()

@@ -1,5 +1,5 @@
 /*
- * Deskflow -- mouse and keyboard sharing utility
+ * KVMspace -- mouse and keyboard sharing utility
  * SPDX-FileCopyrightText: (C) 2025 Deskflow Developers
  * SPDX-FileCopyrightText: (C) 2012 - 2016 Synergy App Ltd
  * SPDX-FileCopyrightText: (C) 2002 Chris Schoeneman
@@ -8,7 +8,7 @@
 
 #pragma once
 
-#include "deskflow/IClipboard.h"
+#include "kvmspace/IClipboard.h"
 
 #include <mutex>
 #include <vector>
@@ -33,17 +33,17 @@ public:
   This must be called between a successful open() and close().
   Return false if the clipboard ownership could not be taken;
   the clipboard should not be emptied in this case.  Unlike
-  empty(), isOwnedByDeskflow() will return false when emptied
-  this way.  This is useful when deskflow wants to put data on
+  empty(), isOwnedByKVMspace() will return false when emptied
+  this way.  This is useful when kvmspace wants to put data on
   clipboard but pretend (to itself) that some other app did it.
-  When using empty(), deskflow assumes the data came from the
+  When using empty(), kvmspace assumes the data came from the
   server and doesn't need to be sent back.  emptyUnowned()
-  makes deskflow send the data to the server.
+  makes kvmspace send the data to the server.
   */
   bool emptyUnowned();
 
-  //! Test if clipboard is owned by deskflow
-  static bool isOwnedByDeskflow();
+  //! Test if clipboard is owned by kvmspace
+  static bool isOwnedByKVMspace();
 
   // IClipboard overrides
   bool empty() override;

@@ -1,5 +1,5 @@
 /*
- * Deskflow -- mouse and keyboard sharing utility
+ * KVMspace -- mouse and keyboard sharing utility
  * SPDX-FileCopyrightText: (C) 2025 Chris Rizzitello <sithlord48@gmail.com>
  * SPDX-FileCopyrightText: (C) 2024 - 2025 Synergy App Ltd
  * SPDX-License-Identifier: GPL-2.0-only WITH LicenseRef-OpenSSL-Exception
@@ -17,7 +17,7 @@
 #include <QProcess>
 #include <QTimer>
 
-namespace deskflow::gui {
+namespace kvmspace::gui {
 
 namespace ipc {
 class CoreIpcClient;
@@ -26,9 +26,9 @@ class DaemonIpcClient;
 
 class CoreProcess : public QObject
 {
-  using ConnectionState = deskflow::core::ConnectionState;
+  using ConnectionState = kvmspace::core::ConnectionState;
   using ProcessMode = Settings::ProcessMode;
-  using ProcessState = deskflow::core::ProcessState;
+  using ProcessState = kvmspace::core::ProcessState;
   Q_OBJECT
 
 public:
@@ -81,16 +81,16 @@ public:
   }
 
 Q_SIGNALS:
-  void error(deskflow::gui::CoreProcess::Error error);
+  void error(kvmspace::gui::CoreProcess::Error error);
   void logLine(const QString &line);
-  void connectionStateChanged(deskflow::core::ConnectionState state);
-  void processStateChanged(deskflow::core::ProcessState state);
+  void connectionStateChanged(kvmspace::core::ConnectionState state);
+  void processStateChanged(kvmspace::core::ProcessState state);
   void secureSocket(bool enabled);
   void daemonIpcClientConnectionFailed();
   void connectedClientsChanged(const QStringList &clients);
   void securityLevelChanged(QString securityLevel);
   void unrecognisedClient(const QString &clientName);
-  void connectionRefused(deskflow::core::ConnectionRefusal reason);
+  void connectionRefused(kvmspace::core::ConnectionRefusal reason);
   void retryIn(int seconds);
   void peerFingerprint(const QString &fingerprint);
   void missingKeyboardLayouts(const QString &layouts);
@@ -129,11 +129,11 @@ private:
   QString m_secureSocketVersion;
   std::optional<ProcessMode> m_lastProcessMode = std::nullopt;
   QTimer m_retryTimer;
-  deskflow::gui::ipc::CoreIpcClient *m_coreIpcClient = nullptr;
-  deskflow::gui::ipc::DaemonIpcClient *m_daemonIpcClient = nullptr;
+  kvmspace::gui::ipc::CoreIpcClient *m_coreIpcClient = nullptr;
+  kvmspace::gui::ipc::DaemonIpcClient *m_daemonIpcClient = nullptr;
   FileTail *m_daemonFileTail = nullptr;
   QProcess *m_process = nullptr;
   QString m_appPath;
 };
 
-} // namespace deskflow::gui
+} // namespace kvmspace::gui

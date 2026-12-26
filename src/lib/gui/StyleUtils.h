@@ -1,5 +1,5 @@
 /*
- * Deskflow -- mouse and keyboard sharing utility
+ * KVMspace -- mouse and keyboard sharing utility
  * SPDX-FileCopyrightText: (C) 2026 MyEvent Labs
  * SPDX-FileCopyrightText: (C) 2024 Synergy App Ltd
  * SPDX-License-Identifier: GPL-2.0-only WITH LicenseRef-OpenSSL-Exception
@@ -17,7 +17,7 @@
 
 #include "common/Constants.h"
 
-namespace deskflow::gui {
+namespace kvmspace::gui {
 
 /**
  * @brief Detects dark mode in a universal manner (all Qt versions).
@@ -157,7 +157,7 @@ inline void applyColorScheme(const QString &scheme)
 
   updateIconTheme();
 }
-} // namespace deskflow::gui
+} // namespace kvmspace::gui
 
 inline QFont fixedFont()
 {

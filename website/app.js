@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  var REPO = 'MyEvent-Labs/deskflow';
+  var REPO = 'MyEvent-Labs/kvmspace';
   var RELEASES = 'https://github.com/' + REPO + '/releases';
   var root = document.documentElement;
 

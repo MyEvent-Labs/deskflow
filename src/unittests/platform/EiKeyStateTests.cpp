@@ -1,5 +1,5 @@
 /*
- * Deskflow -- mouse and keyboard sharing utility
+ * KVMspace -- mouse and keyboard sharing utility
  * SPDX-FileCopyrightText: (C) 2026 Deskflow Developers
  * SPDX-License-Identifier: GPL-2.0-only WITH LicenseRef-OpenSSL-Exception
  */
@@ -7,8 +7,8 @@
 #include "EiKeyStateTests.h"
 
 #include "base/EventQueue.h"
-#include "deskflow/AppUtil.h"
-#include "deskflow/KeyTypes.h"
+#include "kvmspace/AppUtil.h"
+#include "kvmspace/KeyTypes.h"
 #include "platform/EiKeyState.h"
 
 #include <QByteArray>
@@ -80,7 +80,7 @@ void EiKeyStateTests::clearStaleModifiers_shiftDownAndNumLockOn_shiftClearedAndN
 {
   TestAppUtil appUtil;
   EventQueue eventQueue;
-  deskflow::EiKeyState keyState(nullptr, &eventQueue);
+  kvmspace::EiKeyState keyState(nullptr, &eventQueue);
 
   QTemporaryFile keymapFile;
   QVERIFY(keymapFile.open());
@@ -109,7 +109,7 @@ void EiKeyStateTests::updateLockedModifiers_compositorLockState_numLockFollowsCo
 
   TestAppUtil appUtil;
   EventQueue eventQueue;
-  deskflow::EiKeyState keyState(nullptr, &eventQueue);
+  kvmspace::EiKeyState keyState(nullptr, &eventQueue);
 
   QTemporaryFile keymapFile;
   QVERIFY(keymapFile.open());

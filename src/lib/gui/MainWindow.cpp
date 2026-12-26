@@ -1,5 +1,5 @@
 /*
- * Deskflow -- mouse and keyboard sharing utility
+ * KVMspace -- mouse and keyboard sharing utility
  * SPDX-FileCopyrightText: (C) 2025 Deskflow Developers
  * SPDX-FileCopyrightText: (C) 2024 - 2026 Chris Rizzitello <sithord48@gmail.com>
  * SPDX-FileCopyrightText: (C) 2012 - 2024 Synergy App Ltd
@@ -64,7 +64,7 @@
 #include <ApplicationServices/ApplicationServices.h>
 #endif
 
-using namespace deskflow::gui;
+using namespace kvmspace::gui;
 
 MainWindow::MainWindow()
     : ui{std::make_unique<Ui::MainWindow>()},
@@ -103,7 +103,7 @@ MainWindow::MainWindow()
   m_actionMinimize->setIcon(QIcon::fromTheme(QStringLiteral("window-minimize-pip")));
   m_actionRestore->setIcon(QIcon::fromTheme(QStringLiteral("window-restore-pip")));
 
-  if (!deskflow::platform::isWindows()) {
+  if (!kvmspace::platform::isWindows()) {
     m_actionQuit->setShortcut(QKeySequence::Quit);
     m_actionTrayQuit->setShortcut(QKeySequence::Quit);
   }
@@ -230,7 +230,7 @@ void MainWindow::setupControls()
   ui->lineEditName->setVisible(false);
   ui->lineEditName->installEventFilter(this);
 
-  if (deskflow::platform::isMac()) {
+  if (kvmspace::platform::isMac()) {
     ui->rbModeServer->setAttribute(Qt::WA_MacShowFocusRect, false);
     ui->rbModeClient->setAttribute(Qt::WA_MacShowFocusRect, false);
     ui->btnSaveServerConfig->setFixedWidth(ui->btnSaveServerConfig->height());
@@ -278,7 +278,7 @@ void MainWindow::connectSlots()
   connect(m_actionShowHelp, &QAction::triggered, this, &MainWindow::showHelpViewer);
 
   // Mac os tray will only show a menu
-  if (!deskflow::platform::isMac())
+  if (!kvmspace::platform::isMac())
     connect(m_trayIcon, &QSystemTrayIcon::activated, this, &MainWindow::trayIconActivated);
 
   connect(&m_coreProcess, &CoreProcess::connectedClientsChanged, this, &MainWindow::serverClientsChanged);
@@ -512,16 +512,16 @@ void MainWindow::checkForUpdates()
 
 void MainWindow::copyTroubleshootingReport()
 {
-  using namespace deskflow::gui;
+  using namespace kvmspace::gui;
 
   TroubleshootingData data;
   data.mode =
       QString::fromLatin1(QMetaEnum::fromType<Settings::CoreMode>().valueToKey(static_cast<int>(m_coreProcess.mode())));
   data.processState = QString::fromLatin1(
-      QMetaEnum::fromType<deskflow::core::ProcessState>().valueToKey(static_cast<int>(m_coreProcess.processState()))
+      QMetaEnum::fromType<kvmspace::core::ProcessState>().valueToKey(static_cast<int>(m_coreProcess.processState()))
   );
   data.connectionState = QString::fromLatin1(
-      QMetaEnum::fromType<deskflow::core::ConnectionState>().valueToKey(
+      QMetaEnum::fromType<kvmspace::core::ConnectionState>().valueToKey(
           static_cast<int>(m_coreProcess.connectionState())
       )
   );
@@ -553,7 +553,7 @@ void MainWindow::copyTroubleshootingReport()
     return;
 
   const auto fileName = QFileDialog::getSaveFileName(
-      this, tr("Save troubleshooting report"), QStringLiteral("%1/deskflow-troubleshooting.md").arg(QDir::homePath()),
+      this, tr("Save troubleshooting report"), QStringLiteral("%1/kvmspace-troubleshooting.md").arg(QDir::homePath()),
       tr("Markdown (*.md);;Text (*.txt)")
   );
   if (fileName.isEmpty())
@@ -722,7 +722,7 @@ void MainWindow::open()
 {
   if (!Settings::value(Settings::Gui::Autohide).toBool())
     showAndActivate();
-  else if (deskflow::platform::isMac())
+  else if (kvmspace::platform::isMac())
     // macOS to call hide after this function ends
     QTimer::singleShot(1, this, &MainWindow::hide);
   else
@@ -837,7 +837,7 @@ void MainWindow::setTrayIcon()
 
   QString themeIcon = kRevFqdnName;
   if (!Settings::value(Settings::Gui::SymbolicTrayIcon).toBool()) {
-    if (deskflow::platform::isMac())
+    if (kvmspace::platform::isMac())
       m_trayIcon->setIcon(QIcon::fromTheme(themeIcon));
     else
       m_trayIcon->setIcon(QIcon(fallbackPath.arg(kAppId, QStringLiteral("dark"), themeIcon)));
@@ -846,7 +846,7 @@ void MainWindow::setTrayIcon()
 
   themeIcon.append(QStringLiteral("-symbolic"));
 
-  if (deskflow::platform::isWindows()) {
+  if (kvmspace::platform::isWindows()) {
     QSettings settings(
         QStringLiteral("HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize"),
         QSettings::NativeFormat
@@ -887,7 +887,7 @@ void MainWindow::handleUnrecognisedClient(const QString &clientName)
 
   showAndActivate();
 
-  if (deskflow::gui::messages::showNewClientPrompt(this, clientName)) {
+  if (kvmspace::gui::messages::showNewClientPrompt(this, clientName)) {
     serverConnectionConfigureClient(clientName);
   } else {
     m_ignoredClients.insert(clientName);
@@ -896,9 +896,9 @@ void MainWindow::handleUnrecognisedClient(const QString &clientName)
   m_newClientPromptShowing = false;
 }
 
-void MainWindow::handleConnectionRefused(deskflow::core::ConnectionRefusal reason)
+void MainWindow::handleConnectionRefused(kvmspace::core::ConnectionRefusal reason)
 {
-  if (reason != deskflow::core::ConnectionRefusal::AlreadyConnected)
+  if (reason != kvmspace::core::ConnectionRefusal::AlreadyConnected)
     return;
 
   if (!isVisible() || m_clientErrorVisible)
@@ -1181,7 +1181,7 @@ void MainWindow::updateText()
   //: stop core shortcut
   m_actionStopCore->setShortcut(QKeySequence(tr("Ctrl+T")));
 
-  if (deskflow::platform::isWindows()) {
+  if (kvmspace::platform::isWindows()) {
     //: Quit shortcut
     m_actionQuit->setShortcut(QKeySequence(tr("Ctrl+Q")));
     m_actionTrayQuit->setShortcut(QKeySequence(tr("Ctrl+Q")));
@@ -1316,7 +1316,7 @@ void MainWindow::serverClientsChanged(const QStringList &clients)
 
 void MainWindow::daemonIpcClientConnectionFailed()
 {
-  if (deskflow::gui::messages::showDaemonOffline(this)) {
+  if (kvmspace::gui::messages::showDaemonOffline(this)) {
     m_coreProcess.retryDaemon();
   }
 }
@@ -1398,10 +1398,10 @@ void MainWindow::setHelpFilePath()
   const QString appPath = QCoreApplication::applicationDirPath();
   auto buildPath = QString("%1/../docs/HelpMain.md").arg(appPath);
   auto installPath = QString("%1/../share/doc/%2/HelpMain.md").arg(appPath, kAppId);
-  if (deskflow::platform::isMac()) {
+  if (kvmspace::platform::isMac()) {
     installPath = QString("%1/../Resources/docs/HelpMain.md").arg(appPath);
     buildPath = QString("%1/../../../../docs/HelpMain.md").arg(appPath);
-  } else if (deskflow::platform::isWindows()) {
+  } else if (kvmspace::platform::isWindows()) {
     installPath = QString("%1/docs/HelpMain.md").arg(appPath);
   }
 

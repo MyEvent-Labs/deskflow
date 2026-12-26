@@ -40,10 +40,10 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 # Fallback for when git can not be found
-set(DESKFLOW_VERSION_MAJOR 1)
-set(DESKFLOW_VERSION_MINOR 27)
-set(DESKFLOW_VERSION_PATCH 0)
-set(DESKFLOW_VERSION_TWEAK 0)
+set(KVMSPACE_VERSION_MAJOR 2)
+set(KVMSPACE_VERSION_MINOR 0)
+set(KVMSPACE_VERSION_PATCH 0)
+set(KVMSPACE_VERSION_TWEAK 0)
 
 # Get the version from git if it's a git repository
 if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/.git)
@@ -70,12 +70,12 @@ if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/.git)
       string(REPLACE "-" "" PATCH "${PATCH}")
       string(REGEX MATCH \-[0-9]+\- TWEAK ${GITREV})
       string(REPLACE "-" "" TWEAK "${TWEAK}")
-      set(DESKFLOW_VERSION_MAJOR ${MAJOR})
-      set(DESKFLOW_VERSION_MINOR ${MINOR})
-      set(DESKFLOW_VERSION_PATCH ${PATCH})
-      set(DESKFLOW_VERSION_TWEAK ${TWEAK})
+      set(KVMSPACE_VERSION_MAJOR ${MAJOR})
+      set(KVMSPACE_VERSION_MINOR ${MINOR})
+      set(KVMSPACE_VERSION_PATCH ${PATCH})
+      set(KVMSPACE_VERSION_TWEAK ${TWEAK})
     else()
-      set(DESKFLOW_VERSION_TWEAK "9999")
+      set(KVMSPACE_VERSION_TWEAK "9999")
     endif()
     unset(GITREV)
   endif()
@@ -91,26 +91,25 @@ endif()
 
 #Define our project
 project(
-  deskflow
-  VERSION "${DESKFLOW_VERSION_MAJOR}.${DESKFLOW_VERSION_MINOR}.${DESKFLOW_VERSION_PATCH}.${DESKFLOW_VERSION_TWEAK}"
-  DESCRIPTION "Keyboard and mouse sharing utility"
-  HOMEPAGE_URL "https://github.com/MyEvent-Labs/deskflow"
+  kvmspace
+  VERSION "${KVMSPACE_VERSION_MAJOR}.${KVMSPACE_VERSION_MINOR}.${KVMSPACE_VERSION_PATCH}.${KVMSPACE_VERSION_TWEAK}"
+  DESCRIPTION "One keyboard and mouse for every computer on your desk"
+  HOMEPAGE_URL "https://github.com/MyEvent-Labs/kvmspace"
   LANGUAGES C CXX
 )
 
 # Define Additional "PROJECT" vars for packaging and metadata
-set(CMAKE_PROJECT_PROPER_NAME "Deskflow")
-# MyEvent Labs edition: the vendor is the distributor of this build, the copyright stays with the upstream authors
+set(CMAKE_PROJECT_PROPER_NAME "KVMspace")
 set(CMAKE_PROJECT_VENDOR "MyEvent Labs")
-set(CMAKE_PROJECT_COPYRIGHT "(C) 2024-2026 ${CMAKE_PROJECT_PROPER_NAME} Devs")
+set(CMAKE_PROJECT_COPYRIGHT "(C) 2026 MyEvent Labs and contributors")
 set(CMAKE_PROJECT_CONTACT "MyEvent Labs <hello@myevent-labs.io>")
-set(CMAKE_PROJECT_REV_FQDN "org.deskflow.deskflow")
+set(CMAKE_PROJECT_REV_FQDN "io.myeventlabs.kvmspace")
 
 #Unset the vars used in the project call
-unset(DESKFLOW_VERSION_MAJOR)
-unset(DESKFLOW_VERSION_MINOR)
-unset(DESKFLOW_VERSION_PATCH)
-unset(DESKFLOW_VERSION_TWEAK)
+unset(KVMSPACE_VERSION_MAJOR)
+unset(KVMSPACE_VERSION_MINOR)
+unset(KVMSPACE_VERSION_PATCH)
+unset(KVMSPACE_VERSION_TWEAK)
 
 message(STATUS "Building ${CMAKE_PROJECT_NAME}-${CMAKE_PROJECT_VERSION}")
 

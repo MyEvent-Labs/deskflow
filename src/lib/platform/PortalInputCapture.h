@@ -1,5 +1,5 @@
 /*
- * Deskflow -- mouse and keyboard sharing utility
+ * KVMspace -- mouse and keyboard sharing utility
  * SPDX-FileCopyrightText: (C) 2024 - 2026 Deskflow Developers
  * SPDX-FileCopyrightText: (C) 2024, 2026 Synergy App Ltd
  * SPDX-FileCopyrightText: (C) 2022, 2026 Red Hat, Inc.
@@ -22,7 +22,7 @@
 #include <utility>
 #include <vector>
 
-namespace deskflow {
+namespace kvmspace {
 
 class EiClipboard;
 
@@ -174,4 +174,4 @@ private:
   EiClipboard *m_clipboard = nullptr;
 };
 
-} // namespace deskflow
+} // namespace kvmspace

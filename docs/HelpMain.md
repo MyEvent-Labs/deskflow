@@ -1,8 +1,8 @@
-Welcome to the Deskflow Help!
+Welcome to the KVMspace Help!
 
 ## Introduction
-* [Homepage](https://deskflow.org) - Project home page
-* [Code](https://github.com/deskflow/deskflow) - Read the code
+* [Website](https://kvmspace.myevent-labs.io) - Downloads and setup steps
+* [Code](https://github.com/MyEvent-Labs/kvmspace) - Read the code
 
 ## User Guides
 * [Configuration] - Configuration files
@@ -11,14 +11,8 @@ Welcome to the Deskflow Help!
 
 ## Getting help online
 
-* View the [Wiki](https://github.com/deskflow/deskflow/wiki) Online resource
-
-### Chat with us
-* Main discussion on Matrix: [`#deskflow:matrix.org`](https://matrix.to/#/#deskflow:matrix.org) ([Matrix clients](https://matrix.org/ecosystem/clients/))
-* Discussion also happens on IRC: `#deskflow` or `#deskflow-dev` on [Libera Chat](https://libera.chat/)
-* Start a [new discussion](https://github.com/deskflow/deskflow/discussions) on our GitHub project.
+* Report a problem on the [issue tracker](https://github.com/MyEvent-Labs/kvmspace/issues).
 
 [Configuration]:Configuration.md
 [Raising Issues]:Issues.md
 [Security Policy]:Security.md
-

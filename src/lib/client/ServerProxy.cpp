@@ -1,5 +1,5 @@
 /*
- * Deskflow -- mouse and keyboard sharing utility
+ * KVMspace -- mouse and keyboard sharing utility
  * SPDX-FileCopyrightText: (C) 2025 Deskflow Developers
  * SPDX-FileCopyrightText: (C) 2012 - 2016, 2026 Synergy App Ltd
  * SPDX-FileCopyrightText: (C) 2002 Chris Schoeneman
@@ -11,14 +11,14 @@
 #include "base/IEventQueue.h"
 #include "base/Log.h"
 #include "client/Client.h"
-#include "deskflow/Clipboard.h"
-#include "deskflow/ClipboardChunk.h"
-#include "deskflow/DeskflowException.h"
-#include "deskflow/OptionTypes.h"
-#include "deskflow/ProtocolTypes.h"
-#include "deskflow/ProtocolUtil.h"
-#include "deskflow/StreamChunker.h"
 #include "io/IStream.h"
+#include "kvmspace/Clipboard.h"
+#include "kvmspace/ClipboardChunk.h"
+#include "kvmspace/KVMspaceException.h"
+#include "kvmspace/OptionTypes.h"
+#include "kvmspace/ProtocolTypes.h"
+#include "kvmspace/ProtocolUtil.h"
+#include "kvmspace/StreamChunker.h"
 
 #include <cstring>
 
@@ -26,7 +26,7 @@
 // ServerProxy
 //
 
-ServerProxy::ServerProxy(Client *client, deskflow::IStream *stream, IEventQueue *events)
+ServerProxy::ServerProxy(Client *client, kvmspace::IStream *stream, IEventQueue *events)
     : m_client(client),
       m_stream(stream),
       m_events(events)
@@ -125,7 +125,7 @@ void ServerProxy::handleData()
 ServerProxy::ConnectionResult ServerProxy::parseHandshakeMessage(const uint8_t *code)
 {
   using enum ConnectionResult;
-  using enum deskflow::core::ConnectionRefusal;
+  using enum kvmspace::core::ConnectionRefusal;
 
   if (memcmp(code, kMsgQInfo, 4) == 0) {
     queryInfo();
@@ -338,7 +338,7 @@ void ServerProxy::requestDisconnect(const char *message)
   ));
 }
 
-void ServerProxy::requestRefuseConnection(deskflow::core::ConnectionRefusal reason, const char *message)
+void ServerProxy::requestRefuseConnection(kvmspace::core::ConnectionRefusal reason, const char *message)
 {
   m_events->addEvent(Event(
       EventTypes::ClientDisconnectRequested, m_stream->getEventTarget(), new Client::DisconnectRequest(reason, message)

@@ -1,5 +1,5 @@
 /*
- * Deskflow -- mouse and keyboard sharing utility
+ * KVMspace -- mouse and keyboard sharing utility
  * SPDX-FileCopyrightText: (C) 2024 Chris Rizzitello <sithlord48@gmail.com>
  * SPDX-FileCopyrightText: (C) 2012 - 2016 Synergy App Ltd
  * SPDX-FileCopyrightText: (C) 2008 Volker Lanz <vl@fidra.de>
@@ -35,7 +35,7 @@ AboutDialog::AboutDialog(QWidget *parent) : QDialog(parent), ui{std::make_unique
   ui->lblDescription->setText(kAppDescription);
   ui->lblCopyright->setText(kCopyright);
 
-  // MyEvent Labs edition: who publishes this build, where to follow them, and where it comes from
+  // Who publishes the app and where to follow them
   const auto link = [](const QString &url, const QString &text) {
     return QStringLiteral("<a href=\"%1\">%2</a>").arg(url, text);
   };
@@ -49,28 +49,28 @@ AboutDialog::AboutDialog(QWidget *parent) : QDialog(parent), ui{std::make_unique
       link(kUrlVendorTikTok, QStringLiteral("TikTok")),
       link(kUrlVendorYouTube, QStringLiteral("YouTube")),
   };
-  auto *lblEdition = new QLabel(this);
-  lblEdition->setTextFormat(Qt::RichText);
-  lblEdition->setOpenExternalLinks(true);
-  lblEdition->setWordWrap(true);
-  lblEdition->setText(QStringLiteral("<p><b>%1</b><br/>%2</p><p>%3</p><p>%4</p>")
-                          .arg(
-                              QString::fromUtf8(kEditionName),
-                              tr("Published by %1, based on the open source %2 project.")
-                                  .arg(link(kUrlVendor, kVendorName), link(kUrlUpstream, QStringLiteral("Deskflow"))),
-                              socials.join(QStringLiteral(" &middot; ")), link(kUrlApp, tr("Source code and releases"))
-                          ));
-  ui->verticalLayout->insertWidget(ui->verticalLayout->indexOf(ui->lblCopyright) + 1, lblEdition);
+  auto *lblVendor = new QLabel(this);
+  lblVendor->setTextFormat(Qt::RichText);
+  lblVendor->setOpenExternalLinks(true);
+  lblVendor->setWordWrap(true);
+  lblVendor->setText(QStringLiteral("<p>%1</p><p>%2</p><p>%3</p>")
+                         .arg(
+                             tr("Made by %1.").arg(link(kUrlVendor, kVendorName)),
+                             socials.join(QStringLiteral(" &middot; ")), link(kUrlApp, tr("Source code and releases"))
+                         ));
+  ui->verticalLayout->insertWidget(ui->verticalLayout->indexOf(ui->lblCopyright) + 1, lblVendor);
 
-  // Use non-breaking space in each awesome dev name so names are not split across lines.
-  QStringList devsNbsp;
-  for (const auto &dev : s_awesomeDevs) {
-    QString withNbsp = dev;
-    devsNbsp.append(withNbsp.replace(" ", QStringLiteral("&nbsp;")));
-  }
-
-  ui->lblImportantDevs->setTextFormat(Qt::RichText);
-  ui->lblImportantDevs->setText(QStringLiteral("%1\n").arg(devsNbsp.join(", ")));
+  // The licence asks for these notices to stay with the program
+  ui->linkContributors->hide();
+  ui->groupBox->setTitle(tr("Open source notices"));
+  ui->lblImportantDevs->setTextFormat(Qt::PlainText);
+  ui->lblImportantDevs->setAlignment(Qt::AlignLeft | Qt::AlignTop);
+  ui->lblImportantDevs->setText(QStringLiteral("%1\n\n%2")
+                                    .arg(
+                                        QString::fromUtf8(kLegalNotices),
+                                        tr("This program is free software under the GNU General Public License, "
+                                           "version 2, and comes with no warranty.")
+                                    ));
 
   ui->btnOk->setDefault(true);
   connect(ui->btnOk, &QPushButton::clicked, this, &AboutDialog::close);

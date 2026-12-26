@@ -1,5 +1,5 @@
 /*
- * Deskflow -- mouse and keyboard sharing utility
+ * KVMspace -- mouse and keyboard sharing utility
  * SPDX-FileCopyrightText: (C) 2025 Deskflow Developers
  * SPDX-FileCopyrightText: (C) 2012 - 2016 Synergy App Ltd
  * SPDX-FileCopyrightText: (C) 2004 Chris Schoeneman
@@ -8,7 +8,7 @@
 
 #pragma once
 
-#include "deskflow/IClipboard.h"
+#include "kvmspace/IClipboard.h"
 
 #include <Carbon/Carbon.h>
 #include <vector>
@@ -22,8 +22,8 @@ public:
   OSXClipboard();
   virtual ~OSXClipboard();
 
-  //! Test if clipboard is owned by deskflow
-  static bool isOwnedByDeskflow();
+  //! Test if clipboard is owned by kvmspace
+  static bool isOwnedByKVMspace();
 
   // IClipboard overrides
   bool empty() override;

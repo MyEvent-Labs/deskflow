@@ -1,5 +1,5 @@
 /*
- * Deskflow -- mouse and keyboard sharing utility
+ * KVMspace -- mouse and keyboard sharing utility
  * SPDX-FileCopyrightText: (C) 2025 Deskflow Developers
  * SPDX-FileCopyrightText: (C) 2012 - 2016 Synergy App Ltd
  * SPDX-FileCopyrightText: (C) 2004 Chris Schoeneman
@@ -13,7 +13,7 @@
 // StreamFilter
 //
 
-StreamFilter::StreamFilter(IEventQueue *events, deskflow::IStream *stream, bool adoptStream)
+StreamFilter::StreamFilter(IEventQueue *events, kvmspace::IStream *stream, bool adoptStream)
     : m_stream(stream),
       m_adopted(adoptStream),
       m_events(events)
@@ -76,7 +76,7 @@ uint32_t StreamFilter::getSize() const
   return getStream()->getSize();
 }
 
-deskflow::IStream *StreamFilter::getStream() const
+kvmspace::IStream *StreamFilter::getStream() const
 {
   return m_stream;
 }

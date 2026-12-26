@@ -1,5 +1,5 @@
 /*
- * Deskflow -- mouse and keyboard sharing utility
+ * KVMspace -- mouse and keyboard sharing utility
  * SPDX-FileCopyrightText: (C) 2026 MyEvent Labs
  * SPDX-License-Identifier: GPL-2.0-only WITH LicenseRef-OpenSSL-Exception
  */
@@ -17,16 +17,16 @@ QByteArray releaseJson()
 {
   const auto asset = QStringLiteral(
       R"({"name":"%1","size":1234,"digest":"sha256:%2",)"
-      R"("browser_download_url":"https://github.com/MyEvent-Labs/deskflow/releases/download/v1.28.0/%1"})"
+      R"("browser_download_url":"https://github.com/MyEvent-Labs/kvmspace/releases/download/v1.28.0/%1"})"
   );
   const QStringList names = {
-      QStringLiteral("deskflow-1.28.0-win-x64.msi"),
-      QStringLiteral("deskflow-1.28.0-win-x64-portable.zip"),
-      QStringLiteral("deskflow-1.28.0-win-arm64.msi"),
-      QStringLiteral("deskflow-1.28.0-macos-arm64.dmg"),
-      QStringLiteral("deskflow-1.28.0-macos-x86_64.dmg"),
-      QStringLiteral("deskflow-1.28.0-arch-x86_64.pkg.tar.zst"),
-      QStringLiteral("deskflow-1.28.0-debian-trixie-x86_64.deb"),
+      QStringLiteral("kvmspace-1.28.0-win-x64.msi"),
+      QStringLiteral("kvmspace-1.28.0-win-x64-portable.zip"),
+      QStringLiteral("kvmspace-1.28.0-win-arm64.msi"),
+      QStringLiteral("kvmspace-1.28.0-macos-arm64.dmg"),
+      QStringLiteral("kvmspace-1.28.0-macos-x86_64.dmg"),
+      QStringLiteral("kvmspace-1.28.0-arch-x86_64.pkg.tar.zst"),
+      QStringLiteral("kvmspace-1.28.0-debian-trixie-x86_64.deb"),
       QStringLiteral("sums.txt"),
   };
   QStringList assets;
@@ -34,7 +34,7 @@ QByteArray releaseJson()
     assets.append(asset.arg(name, kSha));
 
   return QStringLiteral(
-             R"({"tag_name":"v1.28.0","html_url":"https://github.com/MyEvent-Labs/deskflow/releases/tag/v1.28.0",)"
+             R"({"tag_name":"v1.28.0","html_url":"https://github.com/MyEvent-Labs/kvmspace/releases/tag/v1.28.0",)"
              R"("body":"Notes","assets":[%1]})"
   )
       .arg(assets.join(','))
@@ -88,11 +88,11 @@ void UpdaterTests::selectAssetPerPlatform()
     return UpdateDialog::selectAsset(info, QString::fromLatin1(platform), QString::fromLatin1(cpu)).name;
   };
 
-  QCOMPARE(name("windows", "x86_64"), QStringLiteral("deskflow-1.28.0-win-x64.msi"));
-  QCOMPARE(name("windows", "arm64"), QStringLiteral("deskflow-1.28.0-win-arm64.msi"));
-  QCOMPARE(name("macos", "arm64"), QStringLiteral("deskflow-1.28.0-macos-arm64.dmg"));
-  QCOMPARE(name("macos", "x86_64"), QStringLiteral("deskflow-1.28.0-macos-x86_64.dmg"));
-  QCOMPARE(name("arch", "x86_64"), QStringLiteral("deskflow-1.28.0-arch-x86_64.pkg.tar.zst"));
+  QCOMPARE(name("windows", "x86_64"), QStringLiteral("kvmspace-1.28.0-win-x64.msi"));
+  QCOMPARE(name("windows", "arm64"), QStringLiteral("kvmspace-1.28.0-win-arm64.msi"));
+  QCOMPARE(name("macos", "arm64"), QStringLiteral("kvmspace-1.28.0-macos-arm64.dmg"));
+  QCOMPARE(name("macos", "x86_64"), QStringLiteral("kvmspace-1.28.0-macos-x86_64.dmg"));
+  QCOMPARE(name("arch", "x86_64"), QStringLiteral("kvmspace-1.28.0-arch-x86_64.pkg.tar.zst"));
 }
 
 void UpdaterTests::selectAssetMissing()
@@ -105,7 +105,7 @@ void UpdaterTests::selectAssetMissing()
 
 void UpdaterTests::reportKeepsLastLines()
 {
-  using deskflow::gui::TroubleshootingReport;
+  using kvmspace::gui::TroubleshootingReport;
   const auto text = QStringLiteral("one\ntwo\nthree\nfour");
   QCOMPARE(TroubleshootingReport::lastLines(text, 2), QStringLiteral("three\nfour"));
   QCOMPARE(TroubleshootingReport::lastLines(text, 10), text);
@@ -114,7 +114,7 @@ void UpdaterTests::reportKeepsLastLines()
 
 void UpdaterTests::reportHidesHomeFolder()
 {
-  using deskflow::gui::TroubleshootingReport;
+  using kvmspace::gui::TroubleshootingReport;
   const auto home = QStringLiteral("C:/Users/sam");
   QCOMPARE(
       TroubleshootingReport::redact(QStringLiteral("file C:/Users/sam/app/x.conf"), home),
@@ -126,7 +126,7 @@ void UpdaterTests::reportHidesHomeFolder()
 
 void UpdaterTests::reportLayout()
 {
-  using deskflow::gui::TroubleshootingReport;
+  using kvmspace::gui::TroubleshootingReport;
   TroubleshootingReport::Sections sections;
   sections.append({QStringLiteral("State"), QStringLiteral("- Mode: Server")});
   sections.append({QStringLiteral("Empty"), QString()});
@@ -140,7 +140,7 @@ void UpdaterTests::reportLayout()
 
 void UpdaterTests::reportSecretKeys()
 {
-  using deskflow::gui::TroubleshootingReport;
+  using kvmspace::gui::TroubleshootingReport;
   QVERIFY(TroubleshootingReport::isSecretKey(QStringLiteral("client/xdpRestoreToken")));
   QVERIFY(!TroubleshootingReport::isSecretKey(QStringLiteral("core/port")));
 }

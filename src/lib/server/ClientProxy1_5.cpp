@@ -1,14 +1,14 @@
 /*
- * Deskflow -- mouse and keyboard sharing utility
+ * KVMspace -- mouse and keyboard sharing utility
  * SPDX-FileCopyrightText: (C) 2013 - 2016 Synergy App Ltd
  * SPDX-License-Identifier: GPL-2.0-only WITH LicenseRef-OpenSSL-Exception
  */
 
 #include "server/ClientProxy1_5.h"
 
-#include "deskflow/ProtocolUtil.h"
-#include "deskflow/StreamChunker.h"
 #include "io/IStream.h"
+#include "kvmspace/ProtocolUtil.h"
+#include "kvmspace/StreamChunker.h"
 #include "server/Server.h"
 
 #include <cstring>
@@ -17,7 +17,7 @@
 // ClientProxy1_5
 //
 
-ClientProxy1_5::ClientProxy1_5(const std::string &name, deskflow::IStream *stream, Server *server, IEventQueue *events)
+ClientProxy1_5::ClientProxy1_5(const std::string &name, kvmspace::IStream *stream, Server *server, IEventQueue *events)
     : ClientProxy1_4(name, stream, server, events)
 {
   // do nothing

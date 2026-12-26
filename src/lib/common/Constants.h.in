@@ -1,5 +1,5 @@
 /*
- * Deskflow -- mouse and keyboard sharing utility
+ * KVMspace -- mouse and keyboard sharing utility
  * SPDX-FileCopyrightText: (C) 2024 - 2026 Chris Rizzitello <sithlord48@gmail.com>
  * SPDX-FileCopyrightText: (C) 2025 Synergy App Ltd
  * SPDX-License-Identifier: GPL-2.0-only WITH LicenseRef-OpenSSL-Exception
@@ -14,14 +14,15 @@ const auto kDaemonBinName = "@CMAKE_PROJECT_NAME@-daemon";
 const auto kDaemonIpcName = "@CMAKE_PROJECT_NAME@-daemon";
 const auto kRevFqdnName = "@CMAKE_PROJECT_REV_FQDN@";
 
-const auto kEditionName = "MyEvent Labs Edition";
+const auto kCopyright = "Copyright (C) 2026 MyEvent Labs";
 
-const auto kCopyright = //
-    "MyEvent Labs Edition changes Copyright (C) 2026 MyEvent Labs\n"
-    "Copyright @CMAKE_PROJECT_COPYRIGHT@\n"
-    "Copyright (C) 2012-2025 Synergy App Ltd\n"
-    "Copyright (C) 2009-2012 Nick Bolton\n"
-    "Copyright (C) 2002-2009 Chris Schoeneman";
+// Notices the licence requires this program to keep for the code it is built on
+const auto kLegalNotices = //
+    "Copyright (C) 2026 MyEvent Labs\n"
+    "Portions Copyright (C) 2024-2026 Deskflow Developers\n"
+    "Portions Copyright (C) 2012-2025 Synergy App Ltd\n"
+    "Portions Copyright (C) 2009-2012 Nick Bolton\n"
+    "Portions Copyright (C) 2002-2009 Chris Schoeneman";
 
 const auto kCoreBinName = "@CORE_BINARY@";
 const auto kCoreIpcName = "@CMAKE_PROJECT_NAME@-core";

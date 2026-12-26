@@ -1,5 +1,5 @@
 /*
- * Deskflow -- mouse and keyboard sharing utility
+ * KVMspace -- mouse and keyboard sharing utility
  * SPDX-FileCopyrightText: (C) 2025-2026 Synergy App Ltd
  * SPDX-License-Identifier: GPL-2.0-only WITH LicenseRef-OpenSSL-Exception
  */
@@ -12,7 +12,7 @@
 #include <QLocalSocket>
 #include <QTimer>
 
-namespace deskflow::gui::ipc {
+namespace kvmspace::gui::ipc {
 
 IpcClient::IpcClient(QObject *parent, const QString &socketName, const QString &typeName)
     : QObject(parent),
@@ -214,4 +214,4 @@ void IpcClient::sendMessage(const QString &message)
   qDebug().noquote() << QStringLiteral("%1 ipc client sent message: %2").arg(m_typeName, message);
 }
 
-} // namespace deskflow::gui::ipc
+} // namespace kvmspace::gui::ipc

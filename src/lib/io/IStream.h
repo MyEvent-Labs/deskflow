@@ -1,5 +1,5 @@
 /*
- * Deskflow -- mouse and keyboard sharing utility
+ * KVMspace -- mouse and keyboard sharing utility
  * SPDX-FileCopyrightText: (C) 2025 Deskflow Developers
  * SPDX-FileCopyrightText: (C) 2012 - 2016 Synergy App Ltd
  * SPDX-FileCopyrightText: (C) 2004 Chris Schoeneman
@@ -12,7 +12,7 @@
 
 class IEventQueue;
 
-namespace deskflow {
+namespace kvmspace {
 
 //! Bidirectional stream interface
 /*!
@@ -105,4 +105,4 @@ public:
   //@}
 };
 
-} // namespace deskflow
+} // namespace kvmspace

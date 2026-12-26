@@ -1,5 +1,5 @@
 /*
- * Deskflow -- mouse and keyboard sharing utility
+ * KVMspace -- mouse and keyboard sharing utility
  * SPDX-FileCopyrightText: (C) 2025 Deskflow Developers
  * SPDX-FileCopyrightText: (C) 2012 - 2016, 2026 Synergy App Ltd
  * SPDX-FileCopyrightText: (C) 2002 Chris Schoeneman
@@ -9,15 +9,15 @@
 #pragma once
 
 #include "common/Enums.h"
-#include "deskflow/ClipboardChunk.h"
-#include "deskflow/ClipboardTypes.h"
-#include "deskflow/KeyTypes.h"
+#include "kvmspace/ClipboardChunk.h"
+#include "kvmspace/ClipboardTypes.h"
+#include "kvmspace/KeyTypes.h"
 
 class Client;
 class ClientInfo;
 class EventQueueTimer;
 class IClipboard;
-namespace deskflow {
+namespace kvmspace {
 class IStream;
 }
 class IEventQueue;
@@ -36,7 +36,7 @@ public:
   Process messages from the server on \p stream and forward to
   \p client.
   */
-  ServerProxy(Client *client, deskflow::IStream *stream, IEventQueue *events);
+  ServerProxy(Client *client, kvmspace::IStream *stream, IEventQueue *events);
   ServerProxy(ServerProxy const &) = delete;
   ServerProxy(ServerProxy &&) = delete;
   virtual ~ServerProxy();
@@ -66,7 +66,7 @@ protected:
   void keyDown(uint16_t id, uint16_t mask, uint16_t button, const std::string &lang);
   void keyRepeat(uint16_t id, uint16_t mask, uint16_t count, uint16_t button, const std::string &lang);
 
-  deskflow::IStream *getStream() const
+  kvmspace::IStream *getStream() const
   {
     return m_stream;
   }
@@ -89,7 +89,7 @@ private:
   ConnectionResult handleMessage(const uint8_t *code);
   void handleKeepAliveAlarm();
   void requestDisconnect(const char *message);
-  void requestRefuseConnection(deskflow::core::ConnectionRefusal reason, const char *message);
+  void requestRefuseConnection(kvmspace::core::ConnectionRefusal reason, const char *message);
 
   // message handlers
   void enter();
@@ -112,7 +112,7 @@ private:
   using MessageParser = ConnectionResult (ServerProxy::*)(const uint8_t *);
 
   Client *m_client = nullptr;
-  deskflow::IStream *m_stream = nullptr;
+  kvmspace::IStream *m_stream = nullptr;
 
   uint32_t m_seqNum = 0;
 

@@ -1,5 +1,5 @@
 blank_issues_enabled: true
 contact_links:
-  - name: Deskflow documentation
-    url: https://github.com/deskflow/deskflow/wiki
-    about: Guides for setting up and using Deskflow.
+  - name: KVMspace documentation
+    url: https://kvmspace.myevent-labs.io/#setup
+    about: Guides for setting up and using KVMspace.

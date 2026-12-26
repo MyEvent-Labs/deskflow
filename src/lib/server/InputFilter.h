@@ -1,5 +1,5 @@
 /*
- * Deskflow -- mouse and keyboard sharing utility
+ * KVMspace -- mouse and keyboard sharing utility
  * SPDX-FileCopyrightText: (C) 2025 Deskflow Developers
  * SPDX-FileCopyrightText: (C) 2012 - 2016 Synergy App Ltd
  * SPDX-FileCopyrightText: (C) 2005 Chris Schoeneman
@@ -9,9 +9,9 @@
 #pragma once
 
 #include "base/DirectionTypes.h"
-#include "deskflow/IPlatformComputer.h"
-#include "deskflow/KeyTypes.h"
-#include "deskflow/MouseTypes.h"
+#include "kvmspace/IPlatformComputer.h"
+#include "kvmspace/KeyTypes.h"
+#include "kvmspace/MouseTypes.h"
 
 #include <set>
 

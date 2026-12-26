@@ -1,5 +1,5 @@
 /*
- * Deskflow -- mouse and keyboard sharing utility
+ * KVMspace -- mouse and keyboard sharing utility
  * SPDX-FileCopyrightText: (C) 2025 - 2026 Chris Rizzitello <sithlord48@gmail.com>
  * SPDX-FileCopyrightText: (C) 2024 - 2025 Synergy App Ltd
  * SPDX-License-Identifier: GPL-2.0-only WITH LicenseRef-OpenSSL-Exception
@@ -27,7 +27,7 @@
 #include <QMutexLocker>
 #include <QRegularExpression>
 
-namespace deskflow::gui {
+namespace kvmspace::gui {
 
 const int kRetryDelay = 1000;
 const auto kLineSplitRegex = QRegularExpression("\r|\n|\r\n");
@@ -647,10 +647,10 @@ void CoreProcess::onCoreIpcMessageReceived(const QString &command, const QString
   } else if (command == "unrecognisedClient") {
     Q_EMIT unrecognisedClient(args);
   } else if (command == "connectionRefused") {
-    const auto metaEnum = QMetaEnum::fromType<deskflow::core::ConnectionRefusal>();
+    const auto metaEnum = QMetaEnum::fromType<kvmspace::core::ConnectionRefusal>();
     bool ok = false;
     const auto reason =
-        static_cast<deskflow::core::ConnectionRefusal>(metaEnum.keyToValue(args.toUtf8().constData(), &ok));
+        static_cast<kvmspace::core::ConnectionRefusal>(metaEnum.keyToValue(args.toUtf8().constData(), &ok));
     if (ok) {
       Q_EMIT connectionRefused(reason);
     } else {
@@ -730,4 +730,4 @@ void CoreProcess::retryDaemon()
   m_daemonIpcClient->connectToServer();
 }
 
-} // namespace deskflow::gui
+} // namespace kvmspace::gui

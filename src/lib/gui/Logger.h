@@ -1,5 +1,5 @@
 /*
- * Deskflow -- mouse and keyboard sharing utility
+ * KVMspace -- mouse and keyboard sharing utility
  * SPDX-FileCopyrightText: (C) 2024 Synergy App Ltd
  * SPDX-License-Identifier: GPL-2.0-only WITH LicenseRef-OpenSSL-Exception
  */
@@ -8,7 +8,7 @@
 
 #include <QObject>
 
-namespace deskflow::gui {
+namespace kvmspace::gui {
 
 class Logger : public QObject
 {
@@ -33,4 +33,4 @@ private:
   bool m_guiDebug = false;
 };
 
-} // namespace deskflow::gui
+} // namespace kvmspace::gui

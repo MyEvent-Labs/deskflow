@@ -1,11 +1,11 @@
 # Protocol Reference {#protocol_reference}
 
-This document provides a comprehensive reference for the Deskflow network protocol. It is the primary source of information for developers implementing Deskflow clients or extending the protocol.
+This document provides a comprehensive reference for the KVMspace network protocol. It is the primary source of information for developers implementing KVMspace clients or extending the protocol.
  
 
 ## Protocol Overview
 
-The Deskflow protocol enables keyboard and mouse sharing between multiple computers over a TCP network connection. The protocol uses two distinct sets of terminology to describe the roles of the computers involved:
+The KVMspace protocol enables keyboard and mouse sharing between multiple computers over a TCP network connection. The protocol uses two distinct sets of terminology to describe the roles of the computers involved:
 
 - **Network Role (Client/Server)**: This describes the connection architecture.
   - **Server**: The machine that listens for incoming TCP connections.
@@ -370,9 +370,9 @@ Client                                 Server
   |                                      | TCP connection established
   |                                      |
   | ◄─────────────────────────────────── |
-  | "Deskflow" + version (1.8)           | Hello message
+  | "KVMspace" + version (1.8)           | Hello message
   |                                      |
-  | "Deskflow" + version + name          |
+  | "KVMspace" + version + name          |
   | ───────────────────────────────────► | HelloBack message
   |                                      |
   | ◄─────────────────────────────────── |
@@ -452,7 +452,7 @@ Client                                 Server
 ### Debug Tools
 
 - **Wireshark**: Capture and analyze network traffic
-- **Protocol Logs**: Enable verbose logging in Deskflow
+- **Protocol Logs**: Enable verbose logging in KVMspace
 - **Message Validation**: Check message format against specification
 
 ## Platform-Specific Implementations

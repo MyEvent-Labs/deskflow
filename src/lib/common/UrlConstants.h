@@ -1,5 +1,5 @@
 /*
- * Deskflow -- mouse and keyboard sharing utility
+ * KVMspace -- mouse and keyboard sharing utility
  * SPDX-FileCopyrightText: (C) 2024 Synergy App Ltd
  * SPDX-License-Identifier: GPL-2.0-only WITH LicenseRef-OpenSSL-Exception
  */
@@ -10,18 +10,15 @@
 
 // important: this is used for settings paths on some platforms,
 // and must not be a url. qt automatically converts this to reverse domain
-// notation (rdn), e.g. org.deskflow
-const auto kOrgDomain = QStringLiteral("deskflow.org");
+// notation (rdn), e.g. io.myeventlabs
+const auto kOrgDomain = QStringLiteral("myevent-labs.io");
 
-// MyEvent Labs edition: this build is published from its own repository, so the
-// download, issue and update urls point there and not at the upstream project.
-const auto kRepoSlug = QStringLiteral("MyEvent-Labs/deskflow");
+const auto kRepoSlug = QStringLiteral("MyEvent-Labs/kvmspace");
 const auto kUrlApp = QStringLiteral("https://github.com/%1").arg(kRepoSlug);
 const auto kUrlHelp = QStringLiteral("%1/issues").arg(kUrlApp);
 const auto kUrlDownload = QStringLiteral("%1/releases/latest").arg(kUrlApp);
-const auto kUrlWiki = QStringLiteral("https://github.com/deskflow/deskflow/wiki");
+const auto kUrlWiki = QStringLiteral("https://kvmspace.myevent-labs.io/#setup");
 const auto kUrlUpdateCheck = QStringLiteral("https://api.github.com/repos/%1/releases/latest").arg(kRepoSlug);
-const auto kUrlUpstream = QStringLiteral("https://github.com/deskflow/deskflow");
 
 const auto kVendorName = QStringLiteral("MyEvent Labs");
 const auto kUrlVendor = QStringLiteral("https://www.myevent-labs.io");

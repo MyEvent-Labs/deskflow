@@ -1,5 +1,5 @@
 /*
- * Deskflow -- mouse and keyboard sharing utility
+ * KVMspace -- mouse and keyboard sharing utility
  * SPDX-FileCopyrightText: (C) 2025 - 2026 Deskflow Developers
  * SPDX-FileCopyrightText: (C) 2012 - 2016, 2026 Synergy App Ltd
  * SPDX-FileCopyrightText: (C) 2002 Chris Schoeneman
@@ -16,15 +16,15 @@
 #include "client/ServerProxy1_8.h"
 #include "common/NetworkProtocol.h"
 #include "common/Settings.h"
-#include "deskflow/Clipboard.h"
-#include "deskflow/Computer.h"
-#include "deskflow/DeskflowException.h"
-#include "deskflow/IPlatformComputer.h"
-#include "deskflow/PacketStreamFilter.h"
-#include "deskflow/ProtocolTypes.h"
-#include "deskflow/ProtocolUtil.h"
-#include "deskflow/StreamChunker.h"
-#include "deskflow/ipc/CoreIpc.h"
+#include "kvmspace/Clipboard.h"
+#include "kvmspace/Computer.h"
+#include "kvmspace/IPlatformComputer.h"
+#include "kvmspace/KVMspaceException.h"
+#include "kvmspace/PacketStreamFilter.h"
+#include "kvmspace/ProtocolTypes.h"
+#include "kvmspace/ProtocolUtil.h"
+#include "kvmspace/StreamChunker.h"
+#include "kvmspace/ipc/CoreIpc.h"
 #include "net/IDataSocket.h"
 #include "net/ISocketFactory.h"
 #include "net/SecureSocket.h"
@@ -45,7 +45,7 @@ Client::DisconnectRequest::DisconnectRequest(Kind kind, const char *message)
 {
 }
 
-Client::DisconnectRequest::DisconnectRequest(deskflow::core::ConnectionRefusal reason, const char *message)
+Client::DisconnectRequest::DisconnectRequest(kvmspace::core::ConnectionRefusal reason, const char *message)
     : m_kind(Kind::Refuse),
       m_refusalReason(reason),
       m_message(message != nullptr ? message : "")
@@ -54,7 +54,7 @@ Client::DisconnectRequest::DisconnectRequest(deskflow::core::ConnectionRefusal r
 
 Client::Client(
     IEventQueue *events, const std::string &name, const NetworkAddress &address, ISocketFactory *socketFactory,
-    deskflow::Computer *computer
+    kvmspace::Computer *computer
 )
     : m_name(name),
       m_serverAddress(address),
@@ -115,7 +115,7 @@ void Client::connect(size_t addressIndex)
           "connecting to '%s': %s:%i", m_serverAddress.getHostname().c_str(),
           ARCH->addrToString(m_serverAddress.getAddress()).c_str(), m_serverAddress.getPort()
       );
-      ipcSendConnectionState(deskflow::core::ConnectionState::Connecting);
+      ipcSendConnectionState(kvmspace::core::ConnectionState::Connecting);
     }
 
     // create the socket
@@ -151,9 +151,9 @@ void Client::disconnect(const char *msg)
   }
 }
 
-void Client::refuseConnection(deskflow::core::ConnectionRefusal reason, const char *msg)
+void Client::refuseConnection(kvmspace::core::ConnectionRefusal reason, const char *msg)
 {
-  const auto metaEnum = QMetaEnum::fromType<deskflow::core::ConnectionRefusal>();
+  const auto metaEnum = QMetaEnum::fromType<kvmspace::core::ConnectionRefusal>();
   ipcSendToClient("connectionRefused", metaEnum.valueToKey(static_cast<int>(reason)));
 
   cleanup();

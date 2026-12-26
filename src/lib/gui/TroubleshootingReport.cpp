@@ -1,5 +1,5 @@
 /*
- * Deskflow -- mouse and keyboard sharing utility
+ * KVMspace -- mouse and keyboard sharing utility
  * SPDX-FileCopyrightText: (C) 2026 MyEvent Labs
  * SPDX-License-Identifier: GPL-2.0-only WITH LicenseRef-OpenSSL-Exception
  */
@@ -21,7 +21,7 @@
 #include <QStringList>
 #include <QSysInfo>
 
-namespace deskflow::gui {
+namespace kvmspace::gui {
 
 namespace {
 
@@ -127,11 +127,9 @@ QString TroubleshootingReport::systemSection()
 {
   QStringList out;
   out.append(line(
-      QStringLiteral("App"), QStringLiteral("%1 %2 (%3), %4")
-                                 .arg(
-                                     QString::fromUtf8(kAppName), QString::fromUtf8(kVersion),
-                                     QString::fromUtf8(kVersionGitSha), QString::fromUtf8(kEditionName)
-                                 )
+      QStringLiteral("App"),
+      QStringLiteral("%1 %2 (%3)")
+          .arg(QString::fromUtf8(kAppName), QString::fromUtf8(kVersion), QString::fromUtf8(kVersionGitSha))
   ));
   out.append(line(
       QStringLiteral("Qt"),
@@ -148,11 +146,11 @@ QString TroubleshootingReport::systemSection()
   ));
   out.append(line(QStringLiteral("Qt platform"), QGuiApplication::platformName()));
 
-  if (!deskflow::platform::isWindows() && !deskflow::platform::isMac()) {
+  if (!kvmspace::platform::isWindows() && !kvmspace::platform::isMac()) {
     out.append(line(QStringLiteral("Session type"), qEnvironmentVariable("XDG_SESSION_TYPE")));
     out.append(line(QStringLiteral("Desktop"), qEnvironmentVariable("XDG_CURRENT_DESKTOP")));
-    out.append(line(QStringLiteral("Flatpak"), yesNo(deskflow::platform::isFlatpak())));
-    out.append(line(QStringLiteral("Snap"), yesNo(deskflow::platform::isSnap())));
+    out.append(line(QStringLiteral("Flatpak"), yesNo(kvmspace::platform::isFlatpak())));
+    out.append(line(QStringLiteral("Snap"), yesNo(kvmspace::platform::isSnap())));
   }
 
   out.append(line(QStringLiteral("Portable mode"), yesNo(Settings::isPortableMode())));
@@ -206,4 +204,4 @@ QString TroubleshootingReport::settingsSection()
   return out.join('\n');
 }
 
-} // namespace deskflow::gui
+} // namespace kvmspace::gui

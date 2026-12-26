@@ -1,5 +1,5 @@
 /*
- * Deskflow -- mouse and keyboard sharing utility
+ * KVMspace -- mouse and keyboard sharing utility
  * SPDX-FileCopyrightText: (C) 2012 - 2016 Synergy App Ltd
  * SPDX-FileCopyrightText: (C) 2003 Chris Schoeneman
  * SPDX-License-Identifier: GPL-2.0-only WITH LicenseRef-OpenSSL-Exception
@@ -7,7 +7,7 @@
 
 #pragma once
 
-#include "deskflow/KeyState.h"
+#include "kvmspace/KeyState.h"
 
 #include <string>
 #include <vector>
@@ -32,7 +32,7 @@ public:
       bool isLangSyncEnabled
   );
   MSWindowsKeyState(
-      MSWindowsDesks *desks, void *eventTarget, IEventQueue *events, deskflow::KeyMap &keyMap,
+      MSWindowsDesks *desks, void *eventTarget, IEventQueue *events, kvmspace::KeyMap &keyMap,
       std::vector<std::string> layouts, bool isLangSyncEnabled
   );
   virtual ~MSWindowsKeyState();
@@ -164,7 +164,7 @@ public:
 
 protected:
   // KeyState overrides
-  void getKeyMap(deskflow::KeyMap &keyMap) override;
+  void getKeyMap(kvmspace::KeyMap &keyMap) override;
   void fakeKey(const Keystroke &keystroke) override;
   KeyModifierMask &getActiveModifiersRValue() override;
 
@@ -174,9 +174,9 @@ private:
   bool getGroups(GroupList &) const;
   void setWindowGroup(int32_t group);
 
-  KeyID getIDForKey(deskflow::KeyMap::KeyItem &item, KeyButton button, UINT virtualKey, PBYTE keyState, HKL hkl) const;
+  KeyID getIDForKey(kvmspace::KeyMap::KeyItem &item, KeyButton button, UINT virtualKey, PBYTE keyState, HKL hkl) const;
 
-  void addKeyEntry(deskflow::KeyMap &keyMap, deskflow::KeyMap::KeyItem &item);
+  void addKeyEntry(kvmspace::KeyMap &keyMap, kvmspace::KeyMap::KeyItem &item);
 
   void init();
 

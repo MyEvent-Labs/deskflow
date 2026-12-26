@@ -1,5 +1,5 @@
 /*
- * Deskflow -- mouse and keyboard sharing utility
+ * KVMspace -- mouse and keyboard sharing utility
  * SPDX-FileCopyrightText: (C) 2025 Deskflow Developers
  * SPDX-FileCopyrightText: (C) 2012 - 2016 Synergy App Ltd
  * SPDX-FileCopyrightText: (C) 2004 Chris Schoeneman
@@ -8,7 +8,7 @@
 
 #pragma once
 
-#include "deskflow/PlatformComputer.h"
+#include "kvmspace/PlatformComputer.h"
 #include "platform/OSXClipboard.h"
 #include "platform/OSXPowerManager.h"
 
@@ -132,14 +132,14 @@ private:
   void showCursor();
   void hideCursor();
 
-  // map deskflow mouse button to mac buttons
-  ButtonID mapDeskflowButtonToMac(uint16_t) const;
+  // map kvmspace mouse button to mac buttons
+  ButtonID mapKVMspaceButtonToMac(uint16_t) const;
 
-  // map mac mouse button to deskflow buttons
-  ButtonID mapMacButtonToDeskflow(uint16_t) const;
+  // map mac mouse button to kvmspace buttons
+  ButtonID mapMacButtonToKVMspace(uint16_t) const;
 
-  // map mac scroll wheel value to a deskflow scroll wheel value
-  int32_t mapScrollWheelToDeskflow(int32_t) const;
+  // map mac scroll wheel value to a kvmspace scroll wheel value
+  int32_t mapScrollWheelToKVMspace(int32_t) const;
 
   // get the current scroll wheel speed
   double getScrollSpeed() const;

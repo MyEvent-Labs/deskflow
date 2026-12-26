@@ -1,5 +1,5 @@
 /*
- * Deskflow -- mouse and keyboard sharing utility
+ * KVMspace -- mouse and keyboard sharing utility
  * SPDX-FileCopyrightText: (C) 2025 Deskflow Developers
  * SPDX-FileCopyrightText: (C) 2012 Synergy App Ltd
  * SPDX-FileCopyrightText: (C) 2002 Chris Schoeneman
@@ -11,10 +11,10 @@
 #include "base/Event.h"
 #include "base/Stopwatch.h"
 #include "common/NetworkProtocol.h"
-#include "deskflow/Clipboard.h"
-#include "deskflow/ClipboardTypes.h"
-#include "deskflow/KeyTypes.h"
-#include "deskflow/MouseTypes.h"
+#include "kvmspace/Clipboard.h"
+#include "kvmspace/ClipboardTypes.h"
+#include "kvmspace/KeyTypes.h"
+#include "kvmspace/MouseTypes.h"
 #include "server/Config.h"
 
 #include <climits>
@@ -26,20 +26,20 @@ class BaseClientProxy;
 class EventQueueTimer;
 class PrimaryClient;
 class InputFilter;
-namespace deskflow {
+namespace kvmspace {
 class Computer;
 }
 class IEventQueue;
 class Thread;
 class ClientListener;
 
-//! Deskflow server
+//! KVMspace server
 /*!
-This class implements the top-level server algorithms for deskflow.
+This class implements the top-level server algorithms for kvmspace.
 */
 class Server
 {
-  using ServerConfig = deskflow::server::Config;
+  using ServerConfig = kvmspace::server::Config;
 
 public:
   //! Lock cursor to computer data
@@ -135,7 +135,7 @@ public:
   client (local computer) \p primaryClient.  The client retains
   ownership of \p primaryClient.
   */
-  Server(ServerConfig &config, PrimaryClient *primaryClient, deskflow::Computer *computer, IEventQueue *events);
+  Server(ServerConfig &config, PrimaryClient *primaryClient, kvmspace::Computer *computer, IEventQueue *events);
   Server(Server const &) = delete;
   Server(Server &&) = delete;
   ~Server();
@@ -396,7 +396,7 @@ private:
   double m_switchTwoTapDelay = 0.0;
 
   // server computer
-  deskflow::Computer *m_computer;
+  kvmspace::Computer *m_computer;
 
   IEventQueue *m_events = nullptr;
   size_t m_maximumClipboardSize = INT_MAX;

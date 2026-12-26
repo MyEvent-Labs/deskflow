@@ -1,13 +1,7 @@
-# Contributing to Deskflow {#contributing_guide}
+# Contributing to KVMspace {#contributing_guide}
 
-Thanks for your interest in contributing to Deskflow! We welcome all kinds of contributions — bug reports, feature suggestions, documentation improvements, and code.
+Bug reports, feature suggestions and pull requests are welcome.
 
-## Read the Full Guidelines
-
-To keep this repository clean and contribution-friendly, we've outlined our full contributing guidelines on the Deskflow Wiki:
-
-👉 [How to Contribute to Deskflow](https://github.com/deskflow/deskflow/wiki/Contributing)
-
-Please take a moment to read through the page before opening an issue or submitting a pull request.
-
-Thanks again for helping make Deskflow better!
+- Report problems on the [issue tracker](https://github.com/MyEvent-Labs/kvmspace/issues), with the report from Help > Copy Troubleshooting Report.
+- For code changes, open a pull request against `master`. The build and tests run on every platform; a change is merged once they pass and it has been reviewed.
+- Format C++ with `clang-format` 20 using the repository's `.clang-format`.

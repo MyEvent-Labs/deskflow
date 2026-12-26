@@ -1,5 +1,5 @@
 /*
- * Deskflow -- mouse and keyboard sharing utility
+ * KVMspace -- mouse and keyboard sharing utility
  * SPDX-FileCopyrightText: (C) 2025 Deskflow Developers
  * SPDX-FileCopyrightText: (C) 2012 - 2016 Synergy App Ltd
  * SPDX-FileCopyrightText: (C) 2002 Chris Schoeneman
@@ -8,8 +8,8 @@
 
 #pragma once
 
-#include "deskflow/ClipboardTypes.h"
-#include "deskflow/IClipboard.h"
+#include "kvmspace/ClipboardTypes.h"
+#include "kvmspace/IClipboard.h"
 
 #include <QString>
 
