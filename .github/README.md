@@ -30,6 +30,26 @@ Before you install:
 3. On the server, open the screen layout and drag each computer to where it sits on your desk.
 4. On each other computer, choose **Use another computer's keyboard and mouse**, enter the server's address, and confirm the server's fingerprint when asked.
 
+## Omarchy and Hyprland
+
+Omarchy runs Hyprland on Wayland, where Deskflow reaches the keyboard and mouse through desktop portals. Hyprland's own portal covers part of what Deskflow needs:
+
+- **As the server** (the Omarchy computer has the keyboard and mouse): works with `xdg-desktop-portal-hyprland`, which provides Input Capture. Clipboard sharing is not available through that portal.
+- **As a client** (another computer controls the Omarchy computer): Hyprland's portal has no Remote Desktop support yet. The workaround the Deskflow community uses is to install [`xdg-desktop-portal-luminous`](https://github.com/waycrate/xdg-desktop-portal-luminous) and route those portals to it:
+
+  ```ini
+  # ~/.config/xdg-desktop-portal/hyprland-portals.conf
+  [preferred]
+  default=hyprland;gtk
+  org.freedesktop.impl.portal.RemoteDesktop=luminous
+  org.freedesktop.impl.portal.ScreenCast=luminous
+  org.freedesktop.impl.portal.Clipboard=luminous
+  ```
+
+  Then run `systemctl --user restart xdg-desktop-portal.service`.
+
+This is upstream Deskflow behaviour, not something this edition changes. The details and current status are in Deskflow's [Wayland known issues](https://github.com/deskflow/deskflow/discussions/7499).
+
 ## What this edition changes
 
 - **Built-in updater.** Help > Check for Updates, or the check on startup, finds a new release in this repository. The app downloads the installer for the computer, checks its SHA-256 against the one published with the release, and only then opens it. On Arch and Omarchy it downloads the package and gives you the `pacman` command.

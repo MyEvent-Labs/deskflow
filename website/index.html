@@ -91,7 +91,7 @@
         <ul>
           <li><strong>macOS:</strong> the app is not yet notarised by Apple. If macOS says the app is damaged or cannot be opened, run <code>xattr -cr /Applications/Deskflow.app</code> in Terminal, then open it. It also needs Accessibility permission to control the pointer.</li>
           <li><strong>Windows:</strong> install the <a href="https://aka.ms/vc14/vc_redist.x64.exe">Microsoft Visual C++ Redistributable</a> first. The installer is not yet code signed, so SmartScreen may ask you to confirm before it runs.</li>
-          <li><strong>Linux on Wayland:</strong> your desktop must support the Input Capture and Remote Desktop portals. On Arch and Omarchy, install the package with <code>sudo pacman -U</code>.</li>
+          <li><strong>Arch and Omarchy:</strong> install the package with <code>sudo pacman -U</code>. On Hyprland, Deskflow works as the server out of the box. To control an Omarchy computer from another one, Hyprland needs an extra portal, see the <a href="https://github.com/MyEvent-Labs/deskflow#omarchy-and-hyprland">Omarchy and Hyprland notes</a>.</li>
         </ul>
       </div>
     </section>

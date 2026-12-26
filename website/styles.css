@@ -582,3 +582,32 @@ main,
   align-items: center;
   min-height: 40px;
 }
+
+/* ---- small screens ---- */
+@media (max-width: 560px) {
+  .top-nav a {
+    padding-inline: 0.5rem;
+  }
+
+  .theme-toggle {
+    margin-left: auto;
+  }
+
+  .top-nav {
+    width: 100%;
+  }
+
+  /* the screens are too small for both the system name and the server tag */
+  .screen .os {
+    display: none;
+  }
+
+  .screen {
+    aspect-ratio: 4 / 3;
+    padding: 0.5rem;
+  }
+
+  .screen .name {
+    font-size: 0.8rem;
+  }
+}
