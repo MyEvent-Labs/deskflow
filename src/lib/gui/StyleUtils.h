@@ -152,8 +152,19 @@ inline QString brandStyleSheet(bool dark)
              "QPushButton:flat:hover { background: %5; }"
              "QLineEdit, QPlainTextEdit, QTextEdit { border: 1px solid %4; border-radius: 8px; padding: 5px 8px;"
              " background: %1; color: %2; selection-background-color: %7; selection-color: %9; }"
-             "QLineEdit:focus, QPlainTextEdit:focus, QTextEdit:focus { border-color: %7; }"
+             "QLineEdit:focus { border-color: %7; }"
              "QLineEdit:disabled { color: %6; }"
+             "QCheckBox::indicator, QGroupBox::indicator { width: 16px; height: 16px; border: 1px solid %3;"
+             " border-radius: 4px; background: %1; }"
+             "QCheckBox::indicator:hover, QGroupBox::indicator:hover { border-color: %7; }"
+             "QCheckBox::indicator:checked, QGroupBox::indicator:checked { background: %7; border-color: %7;"
+             " image: url(:/image/check-%10.svg); }"
+             "QCheckBox::indicator:disabled, QGroupBox::indicator:disabled { border-color: %4; }"
+             "QRadioButton::indicator { width: 16px; height: 16px; border: 1px solid %3; border-radius: 9px;"
+             " background: %1; }"
+             "QRadioButton::indicator:hover { border-color: %7; }"
+             "QRadioButton::indicator:checked { width: 8px; height: 8px; border: 5px solid %7; background: %9; }"
+             "QRadioButton::indicator:disabled { border-color: %4; }"
              "QGroupBox { border: 1px solid %4; border-radius: 10px; margin-top: 12px; padding-top: 8px; }"
              "QGroupBox::title { subcontrol-origin: margin; subcontrol-position: top left; left: 12px; padding: 0 4px;"
              " color: %3; }"
@@ -174,7 +185,10 @@ inline QString brandStyleSheet(bool dark)
              "QMenuBar::item { padding: 5px 10px; border-radius: 6px; background: transparent; }"
              "QMenuBar::item:selected { background: %5; }"
   )
-      .arg(surface, text, muted, line, hover, disabled, accent, accentStrong, onAccent);
+      .arg(
+          surface, text, muted, line, hover, disabled, accent, accentStrong, onAccent,
+          dark ? QStringLiteral("dark") : QStringLiteral("light")
+      );
 }
 
 /**
