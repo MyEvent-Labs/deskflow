@@ -16,7 +16,7 @@ Note: In older versions of kvmspace you may see the term `Screen` used in place 
 ```
 ┌─────────────────┐    Network Protocol    ┌─────────────────┐
 │   Server App    │◄──────────────────────►│  Client App     │
-│                 │     (Port 24800)       │   (Windows)     │
+│                 │     (Port 24810)       │   (Windows)     │
 │ ┌─────────────┐ │                        │ ┌─────────────┐ │
 │ │  Computer   │ │                        │ │  Computer   │ │
 │ │  Platform   │ │                        │ │  Platform   │ │

@@ -55,7 +55,7 @@ static const int16_t kProtocolMinorVersion = 8;
  *
  * @since Protocol version 1.0
  */
-static const uint16_t kDefaultPort = 24800;
+static const uint16_t kDefaultPort = 24810;
 
 /**
  * @brief Maximum length for client greeting message

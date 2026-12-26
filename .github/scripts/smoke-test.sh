@@ -12,8 +12,15 @@ nwork="$(native "$work")"
 
 mkdir -p "$work/server/tls" "$work/client/tls"
 
-openssl req -x509 -nodes -days 2 -newkey rsa:2048 -subj "/CN=KVMspace smoke test" \
-  -keyout "$work/key.pem" -out "$work/cert.pem" >/dev/null 2>&1 || { echo "could not create a certificate"; exit 1; }
+# Git Bash on Windows rewrites an argument that starts with one slash as a path
+subject="/CN=KVMspace"
+[ "${RUNNER_OS:-}" = "Windows" ] && subject="//CN=KVMspace"
+openssl req -x509 -nodes -days 2 -newkey rsa:2048 -subj "$subject" \
+  -keyout "$work/key.pem" -out "$work/cert.pem" > "$work/openssl.log" 2>&1 || {
+  echo "FAIL: could not create a certificate"
+  cat "$work/openssl.log"
+  exit 1
+}
 cat "$work/key.pem" "$work/cert.pem" > "$work/server/tls/kvmspace.pem"
 cp "$work/server/tls/kvmspace.pem" "$work/client/tls/kvmspace.pem"
 
@@ -26,11 +33,6 @@ if [ "${RUNNER_OS:-}" = "Windows" ]; then
 fi
 
 cat > "$work/server/layout.conf" <<LAYOUT
-section: screens
-	smoke-server:
-	smoke-client:
-end
-
 section: links
 	smoke-server:
 		right = smoke-client
@@ -44,6 +46,12 @@ cat > "$work/server/KVMspace.conf" <<CONF
 computerName=smoke-server
 port=$port
 preventSleep=false
+
+[computer_smoke-server]
+name=smoke-server
+
+[computer_smoke-client]
+name=smoke-client
 
 [server]
 externalConfig=true

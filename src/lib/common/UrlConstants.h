@@ -17,7 +17,8 @@ const auto kRepoSlug = QStringLiteral("MyEvent-Labs/kvmspace");
 const auto kUrlApp = QStringLiteral("https://github.com/%1").arg(kRepoSlug);
 const auto kUrlHelp = QStringLiteral("%1/issues").arg(kUrlApp);
 const auto kUrlDownload = QStringLiteral("%1/releases/latest").arg(kUrlApp);
-const auto kUrlWiki = QStringLiteral("https://kvmspace.myevent-labs.io/#setup");
+const auto kUrlSite = QStringLiteral("https://kvmspace.myevent-labs.io");
+const auto kUrlWiki = QStringLiteral("%1/#setup").arg(kUrlSite);
 const auto kUrlUpdateCheck = QStringLiteral("https://api.github.com/repos/%1/releases/latest").arg(kRepoSlug);
 
 const auto kVendorName = QStringLiteral("MyEvent Labs");

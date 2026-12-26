@@ -197,6 +197,8 @@ private:
   QAction *m_actionAbout = nullptr;
   QAction *m_actionCheckUpdates = nullptr;
   QAction *m_actionTroubleshooting = nullptr;
+  QAction *m_actionReportProblem = nullptr;
+  QAction *m_actionWebsite = nullptr;
   //! true while a check started from the menu is waiting for its answer
   bool m_manualUpdateCheck = false;
   QAction *m_actionMinimize = nullptr;

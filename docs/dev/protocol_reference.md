@@ -37,7 +37,7 @@ The protocol is designed to be:
 ```
 ┌─────────────────┐    TCP/IP Network    ┌─────────────────┐
 │   Primary       │◄────────────────────►│   Secondary     │
-│   (Server)      │     Port 24800       │   (Client)      │
+│   (Server)      │     Port 24810       │   (Client)      │
 │                 │                      │                 │
 │ • Shares input  │                      │ • Receives input│
 │ • Manages layout│                      │ • Reports info  │
@@ -45,7 +45,7 @@ The protocol is designed to be:
 └─────────────────┘                      └─────────────────┘
 ```
 
-The protocol operates over a standard TCP connection on port 24800. In protocol versions 1.4 and later, TLS encryption is supported for secure communications.
+The protocol operates over a standard TCP connection on port 24810. In protocol versions 1.4 and later, TLS encryption is supported for secure communications.
 
 ## Protocol State Machine
 
@@ -309,7 +309,7 @@ When implementing a client that supports multiple protocol versions:
 ```cpp
 // 1. Connect to server
 std::string server_ip = "192.168.1.100";
-connect(server_ip, 24800);
+connect(server_ip, 24810);
 
 // 2. Receive Hello from server
 auto hello = receive_message();
@@ -357,7 +357,7 @@ Below is a typical message exchange sequence for a client connecting to a server
 ```
 Client                                 Server
   |                                      |
-  |                                      | Server starts listening on port 24800
+  |                                      | Server starts listening on port 24810
   |                                      |
   | TCP SYN                              |
   | ───────────────────────────────────► |
@@ -466,7 +466,7 @@ For platform-specific implementation details, refer to:
 ### Basic Client Implementation
 
 - **Connection Management**
-  - TCP connection to server port 24800
+  - TCP connection to server port 24810
   - Protocol handshake (Hello/HelloBack)
   - Version negotiation
   - Keep-alive handling

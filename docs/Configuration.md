@@ -69,7 +69,7 @@ This section contains general options it will begin with `[core]`
 | display       |  int              | The XWindow display to use [default: autodetected] |
 | interface     | IP Address        | Preferred IP to use for network communication. By default the server board casts on any available address |
 | lastVersion   | M.m.p.t           | The version last run used for checking for updates |
-| port          | port #            | Port to use when connecting [default: 24800 |
+| port          | port #            | Port to use when connecting [default: 24810 |
 | preventSleep  | `true` or `false` | Prevent sleep when KVMspace is active [default: false] |
 | processMode   | `1` or `0`        | The mode we use to start the process Service or Desktop |
 | computerName  | string            | Name used to identify the computer [default: machine's hostname] |

@@ -773,6 +773,12 @@ void MainWindow::createMenuBar()
   connect(m_actionCheckUpdates, &QAction::triggered, this, &MainWindow::checkForUpdates);
   m_actionTroubleshooting = m_menuHelp->addAction(QIcon::fromTheme(QIcon::ThemeIcon::EditCopy), QString());
   connect(m_actionTroubleshooting, &QAction::triggered, this, &MainWindow::copyTroubleshootingReport);
+  m_actionReportProblem = m_menuHelp->addAction(QString());
+  connect(m_actionReportProblem, &QAction::triggered, this, [] {
+    QDesktopServices::openUrl(QUrl(QStringLiteral("%1/new/choose").arg(kUrlHelp)));
+  });
+  m_actionWebsite = m_menuHelp->addAction(QString());
+  connect(m_actionWebsite, &QAction::triggered, this, [] { QDesktopServices::openUrl(QUrl(kUrlSite)); });
 
   auto menuBar = new QMenuBar(this);
   menuBar->addMenu(m_menuFile);
@@ -1173,6 +1179,11 @@ void MainWindow::updateText()
     m_actionCheckUpdates->setText(tr("Check for &Updates..."));
   if (m_actionTroubleshooting)
     m_actionTroubleshooting->setText(tr("Copy &Troubleshooting Report"));
+  if (m_actionReportProblem)
+    m_actionReportProblem->setText(tr("&Report a Problem..."));
+  if (m_actionWebsite)
+    //: %1 will be the replaced with the appname
+    m_actionWebsite->setText(tr("%1 &Website").arg(kAppName));
 
   //: start / restart core shortcut
   m_actionStartCore->setShortcut(QKeySequence(tr("Ctrl+S")));
