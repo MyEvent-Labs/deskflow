@@ -6,6 +6,7 @@
 
 #include "UpdaterTests.h"
 
+#include "gui/TroubleshootingReport.h"
 #include "gui/VersionChecker.h"
 #include "gui/dialogs/UpdateDialog.h"
 
@@ -100,6 +101,48 @@ void UpdaterTests::selectAssetMissing()
   QVERIFY(!UpdateDialog::selectAsset(info, QStringLiteral("arch"), QStringLiteral("arm64")).isValid());
   QVERIFY(!UpdateDialog::selectAsset(info, QStringLiteral("debian"), QStringLiteral("x86_64")).isValid());
   QVERIFY(!UpdateDialog::selectAsset(UpdateInfo{}, QStringLiteral("windows"), QStringLiteral("x86_64")).isValid());
+}
+
+void UpdaterTests::reportKeepsLastLines()
+{
+  using deskflow::gui::TroubleshootingReport;
+  const auto text = QStringLiteral("one\ntwo\nthree\nfour");
+  QCOMPARE(TroubleshootingReport::lastLines(text, 2), QStringLiteral("three\nfour"));
+  QCOMPARE(TroubleshootingReport::lastLines(text, 10), text);
+  QCOMPARE(TroubleshootingReport::lastLines(text, 0), QString());
+}
+
+void UpdaterTests::reportHidesHomeFolder()
+{
+  using deskflow::gui::TroubleshootingReport;
+  const auto home = QStringLiteral("C:/Users/sam");
+  QCOMPARE(
+      TroubleshootingReport::redact(QStringLiteral("file C:/Users/sam/app/x.conf"), home),
+      QStringLiteral("file ~/app/x.conf")
+  );
+  QCOMPARE(TroubleshootingReport::redact(QStringLiteral("no path here"), home), QStringLiteral("no path here"));
+  QCOMPARE(TroubleshootingReport::redact(QStringLiteral("/tmp/x"), QStringLiteral("/")), QStringLiteral("/tmp/x"));
+}
+
+void UpdaterTests::reportLayout()
+{
+  using deskflow::gui::TroubleshootingReport;
+  TroubleshootingReport::Sections sections;
+  sections.append({QStringLiteral("State"), QStringLiteral("- Mode: Server")});
+  sections.append({QStringLiteral("Empty"), QString()});
+  const auto report = TroubleshootingReport::format(sections, QStringLiteral("a\nb"), 9);
+
+  QVERIFY(report.startsWith(QStringLiteral("# ")));
+  QVERIFY(report.contains(QStringLiteral("## State\n\n- Mode: Server")));
+  QVERIFY(report.contains(QStringLiteral("## Empty\n\n(nothing to report)")));
+  QVERIFY(report.contains(QStringLiteral("## Log (last 2 of 9 lines)\n\n```\na\nb\n```")));
+}
+
+void UpdaterTests::reportSecretKeys()
+{
+  using deskflow::gui::TroubleshootingReport;
+  QVERIFY(TroubleshootingReport::isSecretKey(QStringLiteral("client/xdpRestoreToken")));
+  QVERIFY(!TroubleshootingReport::isSecretKey(QStringLiteral("core/port")));
 }
 
 QTEST_MAIN(UpdaterTests)

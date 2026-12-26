@@ -58,6 +58,11 @@ void LogWidget::findPrevious(const QString &text)
   }
 }
 
+QString LogWidget::text() const
+{
+  return m_textLog->toPlainText();
+}
+
 void LogWidget::scrollToBottom() const
 {
   auto sb = m_textLog->verticalScrollBar();

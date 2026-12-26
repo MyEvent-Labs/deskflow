@@ -20,6 +20,7 @@ public:
   explicit LogDock(QWidget *parent = nullptr);
   void appendLine(const QString &msg);
   void setFloating(bool floating);
+  QString logText() const;
 
 protected:
   bool eventFilter(QObject *watched, QEvent *event) override;

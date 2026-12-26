@@ -110,3 +110,8 @@ void LogDock::changeEvent(QEvent *e)
   else
     m_btnFloat->setToolTip(tr("Detach from window"));
 }
+
+QString LogDock::logText() const
+{
+  return m_textLog->text();
+}

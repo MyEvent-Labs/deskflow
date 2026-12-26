@@ -12,6 +12,7 @@
 
 #include "Diagnostic.h"
 #include "StyleUtils.h"
+#include "TroubleshootingReport.h"
 
 #include "dialogs/AboutDialog.h"
 #include "dialogs/ClientConfigDialog.h"
@@ -34,14 +35,19 @@
 #include "widgets/StatusBar.h"
 
 #include <QCheckBox>
+#include <QClipboard>
 #include <QCloseEvent>
 #include <QDesktopServices>
+#include <QDir>
+#include <QFile>
 #include <QFileDialog>
+#include <QGuiApplication>
 #include <QLocalServer>
 #include <QLocalSocket>
 #include <QMenu>
 #include <QMenuBar>
 #include <QMessageBox>
+#include <QMetaEnum>
 #include <QNetworkAccessManager>
 #include <QNetworkInterface>
 #include <QPushButton>
@@ -49,6 +55,7 @@
 #include <QRegularExpressionValidator>
 #include <QScreen>
 #include <QScrollBar>
+#include <QTextStream>
 
 #include <memory>
 #include <utility>
@@ -503,6 +510,60 @@ void MainWindow::checkForUpdates()
   m_versionChecker.checkLatest();
 }
 
+void MainWindow::copyTroubleshootingReport()
+{
+  using namespace deskflow::gui;
+
+  TroubleshootingData data;
+  data.mode =
+      QString::fromLatin1(QMetaEnum::fromType<Settings::CoreMode>().valueToKey(static_cast<int>(m_coreProcess.mode())));
+  data.processState = QString::fromLatin1(
+      QMetaEnum::fromType<deskflow::core::ProcessState>().valueToKey(static_cast<int>(m_coreProcess.processState()))
+  );
+  data.connectionState = QString::fromLatin1(
+      QMetaEnum::fromType<deskflow::core::ConnectionState>().valueToKey(
+          static_cast<int>(m_coreProcess.connectionState())
+      )
+  );
+  data.log = m_logDock->logText();
+  if (m_coreProcess.mode() == Settings::CoreMode::Server) {
+    QTextStream stream(&data.serverLayout);
+    stream << m_serverConfig;
+  }
+
+  const auto report = TroubleshootingReport::build(data);
+  QGuiApplication::clipboard()->setText(report);
+
+  QMessageBox box(this);
+  box.setIcon(QMessageBox::Information);
+  box.setWindowTitle(tr("Troubleshooting report"));
+  box.setText(tr("The troubleshooting report is on the clipboard."));
+  box.setInformativeText(
+      tr("Paste it into your AI assistant or an issue. It holds this computer's system details, its settings, "
+         "the names and network addresses of your computers, and the last %1 lines of the log. For more detail, "
+         "set the log level to Debug in Preferences, repeat the problem, then copy the report again.")
+          .arg(TroubleshootingReport::kMaxLogLines)
+  );
+  auto *saveButton = box.addButton(tr("Save to File..."), QMessageBox::ActionRole);
+  box.addButton(QMessageBox::Ok);
+  box.setDefaultButton(QMessageBox::Ok);
+  box.exec();
+
+  if (box.clickedButton() != saveButton)
+    return;
+
+  const auto fileName = QFileDialog::getSaveFileName(
+      this, tr("Save troubleshooting report"), QStringLiteral("%1/deskflow-troubleshooting.md").arg(QDir::homePath()),
+      tr("Markdown (*.md);;Text (*.txt)")
+  );
+  if (fileName.isEmpty())
+    return;
+
+  QFile file(fileName);
+  if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate) || file.write(report.toUtf8()) < 0)
+    QMessageBox::warning(this, tr("Troubleshooting report"), tr("The report could not be saved to %1.").arg(fileName));
+}
+
 void MainWindow::openSettings()
 {
   auto dialog = SettingsDialog(this, m_serverConfig);
@@ -710,6 +771,8 @@ void MainWindow::createMenuBar()
   m_menuHelp->addAction(m_actionShowHelp);
   m_actionCheckUpdates = m_menuHelp->addAction(QIcon::fromTheme(QStringLiteral("software-updates-release")), QString());
   connect(m_actionCheckUpdates, &QAction::triggered, this, &MainWindow::checkForUpdates);
+  m_actionTroubleshooting = m_menuHelp->addAction(QIcon::fromTheme(QIcon::ThemeIcon::EditCopy), QString());
+  connect(m_actionTroubleshooting, &QAction::triggered, this, &MainWindow::copyTroubleshootingReport);
 
   auto menuBar = new QMenuBar(this);
   menuBar->addMenu(m_menuFile);
@@ -1108,6 +1171,8 @@ void MainWindow::updateText()
   m_actionShowHelp->setText(tr("View &Help"));
   if (m_actionCheckUpdates)
     m_actionCheckUpdates->setText(tr("Check for &Updates..."));
+  if (m_actionTroubleshooting)
+    m_actionTroubleshooting->setText(tr("Copy &Troubleshooting Report"));
 
   //: start / restart core shortcut
   m_actionStartCore->setShortcut(QKeySequence(tr("Ctrl+S")));

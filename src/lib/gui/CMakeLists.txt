@@ -32,6 +32,8 @@ add_library(${target} STATIC
   UpdateInfo.h
   TlsUtility.cpp
   TlsUtility.h
+  TroubleshootingReport.cpp
+  TroubleshootingReport.h
   VersionChecker.cpp
   VersionChecker.h
   config/ComputerConfig.h

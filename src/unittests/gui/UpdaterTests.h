@@ -16,4 +16,8 @@ private Q_SLOTS:
   void compareVersions();
   void selectAssetPerPlatform();
   void selectAssetMissing();
+  void reportKeepsLastLines();
+  void reportHidesHomeFolder();
+  void reportLayout();
+  void reportSecretKeys();
 };

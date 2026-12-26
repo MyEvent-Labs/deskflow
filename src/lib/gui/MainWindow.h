@@ -98,6 +98,7 @@ private:
   void openAboutDialog();
   void openGetNewVersionUrl();
   void checkForUpdates();
+  void copyTroubleshootingReport();
   void openSettings();
   void startCore();
   void stopCore();
@@ -195,6 +196,7 @@ private:
   // Window Actions
   QAction *m_actionAbout = nullptr;
   QAction *m_actionCheckUpdates = nullptr;
+  QAction *m_actionTroubleshooting = nullptr;
   //! true while a check started from the menu is waiting for its answer
   bool m_manualUpdateCheck = false;
   QAction *m_actionMinimize = nullptr;
