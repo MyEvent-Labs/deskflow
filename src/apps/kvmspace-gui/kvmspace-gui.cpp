@@ -127,6 +127,17 @@ int main(int argc, char *argv[])
   // Light, dark or follow the system, this also sets the fallback icon path and theme
   applyColorScheme(Settings::value(Settings::Gui::ColorScheme).toString());
 
+  // Follow the operating system when it switches between light and dark
+  QObject::connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged, &app, [] {
+    static bool applying = false;
+    const auto scheme = Settings::value(Settings::Gui::ColorScheme).toString();
+    if (applying || scheme == kColorSchemeDark || scheme == kColorSchemeLight)
+      return;
+    applying = true;
+    applyColorScheme(scheme);
+    applying = false;
+  });
+
   qInstallMessageHandler(kvmspace::gui::messages::messageHandler);
   qInfo("%s v%s", kAppName, kDisplayVersion);
 

@@ -13,6 +13,7 @@
 #include <QFontDatabase>
 #include <QIcon>
 #include <QPalette>
+#include <QStyle>
 #include <QStyleHints>
 
 #include "common/Constants.h"
@@ -65,8 +66,8 @@ inline QPalette forcedPalette(bool dark)
   const QColor accent(0xA6, 0x31, 0x20);
   QPalette p;
   if (dark) {
-    const QColor window(0x1B, 0x20, 0x27);
-    const QColor base(0x12, 0x16, 0x1C);
+    const QColor window(0x11, 0x1A, 0x24);
+    const QColor base(0x0D, 0x14, 0x1C);
     const QColor text(0xF4, 0xF1, 0xEA);
     const QColor disabled(0x7A, 0x80, 0x88);
     p.setColor(QPalette::Window, window);
@@ -77,7 +78,7 @@ inline QPalette forcedPalette(bool dark)
     p.setColor(QPalette::ToolTipText, text);
     p.setColor(QPalette::Text, text);
     p.setColor(QPalette::PlaceholderText, disabled);
-    p.setColor(QPalette::Button, QColor(0x2A, 0x31, 0x3B));
+    p.setColor(QPalette::Button, QColor(0x1C, 0x2A, 0x3C));
     p.setColor(QPalette::ButtonText, text);
     p.setColor(QPalette::BrightText, Qt::white);
     p.setColor(QPalette::Link, QColor(0xF0, 0x8A, 0x75));
@@ -124,6 +125,73 @@ inline QPalette forcedPalette(bool dark)
 }
 
 /**
+ * @brief The look of buttons, fields, tabs and scroll bars
+ * Colours match forcedPalette, so the style sheet and the palette always agree.
+ */
+inline QString brandStyleSheet(bool dark)
+{
+  const auto surface = dark ? QStringLiteral("#152030") : QStringLiteral("#ffffff");
+  const auto text = dark ? QStringLiteral("#f4f1ea") : QStringLiteral("#101d2b");
+  const auto muted = dark ? QStringLiteral("#aab8c2") : QStringLiteral("#4a5663");
+  const auto line = dark ? QStringLiteral("#2a3a4e") : QStringLiteral("#d8d2c5");
+  const auto hover = dark ? QStringLiteral("#1c2a3c") : QStringLiteral("#eeebe3");
+  const auto disabled = dark ? QStringLiteral("#7a8088") : QStringLiteral("#8a8f96");
+  const auto accent = dark ? QStringLiteral("#e4573d") : QStringLiteral("#a63120");
+  const auto accentStrong = dark ? QStringLiteral("#f0705a") : QStringLiteral("#8c291a");
+  const auto onAccent = dark ? QStringLiteral("#10161d") : QStringLiteral("#ffffff");
+
+  return QStringLiteral(
+             "QPushButton { padding: 6px 14px; border: 1px solid %4; border-radius: 8px; background: %1; color: %2; }"
+             "QPushButton:hover { border-color: %7; }"
+             "QPushButton:pressed { background: %5; }"
+             "QPushButton:disabled { color: %6; background: transparent; }"
+             "QPushButton:default { background: %7; border-color: %7; color: %9; font-weight: 600; }"
+             "QPushButton:default:hover { background: %8; border-color: %8; }"
+             "QPushButton:default:disabled { background: %4; border-color: %4; color: %6; }"
+             "QPushButton:flat { border: none; background: transparent; padding: 4px; }"
+             "QPushButton:flat:hover { background: %5; }"
+             "QLineEdit, QPlainTextEdit, QTextEdit { border: 1px solid %4; border-radius: 8px; padding: 5px 8px;"
+             " background: %1; color: %2; selection-background-color: %7; selection-color: %9; }"
+             "QLineEdit:focus, QPlainTextEdit:focus, QTextEdit:focus { border-color: %7; }"
+             "QLineEdit:disabled { color: %6; }"
+             "QGroupBox { border: 1px solid %4; border-radius: 10px; margin-top: 12px; padding-top: 8px; }"
+             "QGroupBox::title { subcontrol-origin: margin; subcontrol-position: top left; left: 12px; padding: 0 4px;"
+             " color: %3; }"
+             "QTabWidget::pane { border: 1px solid %4; border-radius: 10px; top: -1px; }"
+             "QTabBar::tab { padding: 7px 14px; border: none; border-bottom: 2px solid transparent; color: %3;"
+             " background: transparent; }"
+             "QTabBar::tab:hover { color: %2; }"
+             "QTabBar::tab:selected { color: %2; border-bottom-color: %7; }"
+             "QToolTip { border: 1px solid %4; border-radius: 6px; padding: 4px 6px; background: %1; color: %2; }"
+             "QScrollBar:vertical { width: 12px; margin: 0; background: transparent; }"
+             "QScrollBar:horizontal { height: 12px; margin: 0; background: transparent; }"
+             "QScrollBar::handle { background: %4; border-radius: 4px; margin: 2px; }"
+             "QScrollBar::handle:vertical { min-height: 28px; }"
+             "QScrollBar::handle:horizontal { min-width: 28px; }"
+             "QScrollBar::handle:hover { background: %3; }"
+             "QScrollBar::add-line, QScrollBar::sub-line { width: 0; height: 0; }"
+             "QScrollBar::add-page, QScrollBar::sub-page { background: none; }"
+             "QMenuBar::item { padding: 5px 10px; border-radius: 6px; background: transparent; }"
+             "QMenuBar::item:selected { background: %5; }"
+  )
+      .arg(surface, text, muted, line, hover, disabled, accent, accentStrong, onAccent);
+}
+
+/**
+ * @brief Whether the operating system is set to a dark appearance
+ */
+inline bool systemPrefersDark()
+{
+  const auto scheme = QGuiApplication::styleHints()->colorScheme();
+  if (scheme == Qt::ColorScheme::Dark)
+    return true;
+  if (scheme == Qt::ColorScheme::Light)
+    return false;
+  const auto palette = QApplication::style()->standardPalette();
+  return palette.color(QPalette::WindowText).lightness() > palette.color(QPalette::Window).lightness();
+}
+
+/**
  * @brief Applies the appearance chosen in the preferences
  * @param scheme "system" follows the operating system, "light" and "dark" force that appearance
  */
@@ -141,18 +209,19 @@ inline void applyColorScheme(const QString &scheme)
   QGuiApplication::styleHints()->setColorScheme(requested);
 #endif
 
-#if !defined(Q_OS_WIN) && !defined(Q_OS_MACOS)
-  // Not every Linux desktop lets one application pick its own appearance (Hyprland and
-  // other compositors without a platform theme do not), so the palette is set as well.
+#if defined(Q_OS_MACOS)
+  // macOS draws its own controls, only a forced appearance on older Qt needs a palette
+#if QT_VERSION < QT_VERSION_CHECK(6, 8, 0)
   if (dark || light)
     QApplication::setPalette(forcedPalette(dark));
   else
     QApplication::setPalette(QPalette());
-#elif QT_VERSION < QT_VERSION_CHECK(6, 8, 0)
-  if (dark || light)
-    QApplication::setPalette(forcedPalette(dark));
-  else
-    QApplication::setPalette(QPalette());
+#endif
+#else
+  // Windows and Linux use the KVMspace colours and control shapes in both appearances
+  const bool useDark = dark || (!light && systemPrefersDark());
+  QApplication::setPalette(forcedPalette(useDark));
+  qApp->setStyleSheet(brandStyleSheet(useDark));
 #endif
 
   updateIconTheme();
