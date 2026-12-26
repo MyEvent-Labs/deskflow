@@ -10,6 +10,7 @@
 #include "common/ExitCodes.h"
 #include "common/I18N.h"
 #include "common/PlatformInfo.h"
+#include "common/Settings.h"
 #include "common/UrlConstants.h"
 #include "common/VersionInfo.h"
 #include "gui/Diagnostic.h"
@@ -123,8 +124,8 @@ int main(int argc, char *argv[])
     QApplication::setStyle("fusion");
   }
 
-  // Sets the fallback icon path and fallback theme
-  updateIconTheme();
+  // Light, dark or follow the system, this also sets the fallback icon path and theme
+  applyColorScheme(Settings::value(Settings::Gui::ColorScheme).toString());
 
   qInstallMessageHandler(deskflow::gui::messages::messageHandler);
   qInfo("%s v%s", kAppName, kDisplayVersion);

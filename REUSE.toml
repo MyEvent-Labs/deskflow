@@ -4,7 +4,7 @@
 version = 1
 SPDX-PackageName = "deskflow"
 SPDX-PackageSupplier = "Deskflow Devs"
-SPDX-PackageDownloadLocation = "https://github.com/deskflow/deskflow"
+SPDX-PackageDownloadLocation = "https://github.com/MyEvent-Labs/deskflow"
 
 [[annotations]]
 path = [
@@ -14,7 +14,6 @@ path = [
  , ".gitattributes"
  , ".gitignore"
  , "cspell.json"
- , "sonar-project.properties"
  , "cmake/vcpkg.json.in"
  , "**/*.md"
  , "docs/**"
@@ -65,3 +64,8 @@ path = [
 ]
 SPDX-FileCopyrightText = "Deskflow Developers"
 SPDX-License-Identifier = "GPL-2.0-only WITH LicenseRef-OpenSSL-Exception"
+
+[[annotations]]
+path = "website/**"
+SPDX-FileCopyrightText = "MyEvent Labs"
+SPDX-License-Identifier = "MIT"

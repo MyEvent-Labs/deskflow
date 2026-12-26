@@ -19,6 +19,7 @@
 #include "dialogs/HelpDialog.h"
 #include "dialogs/ServerConfigDialog.h"
 #include "dialogs/SettingsDialog.h"
+#include "dialogs/UpdateDialog.h"
 
 #include "common/PlatformInfo.h"
 #include "common/Settings.h"
@@ -50,6 +51,7 @@
 #include <QScrollBar>
 
 #include <memory>
+#include <utility>
 
 #if defined(Q_OS_MACOS)
 #include <ApplicationServices/ApplicationServices.h>
@@ -304,6 +306,28 @@ void MainWindow::connectSlots()
   connect(m_statusBar, &StatusBar::requestUpdateVersion, this, &MainWindow::openGetNewVersionUrl);
   connect(&m_versionChecker, &VersionChecker::updateFound, m_statusBar, &StatusBar::updateFound);
 
+  // a check started from the menu always answers, the check on startup only shows the status bar button
+  connect(&m_versionChecker, &VersionChecker::updateFound, this, [this] {
+    if (!std::exchange(m_manualUpdateCheck, false))
+      return;
+    openGetNewVersionUrl();
+  });
+  connect(&m_versionChecker, &VersionChecker::upToDate, this, [this] {
+    if (!std::exchange(m_manualUpdateCheck, false))
+      return;
+    QMessageBox::information(
+        this, kAppName, tr("%1 %2 is the newest version.").arg(kAppName, QString::fromUtf8(kDisplayVersion))
+    );
+  });
+  connect(&m_versionChecker, &VersionChecker::checkFailed, this, [this](const QString &reason) {
+    if (!std::exchange(m_manualUpdateCheck, false))
+      return;
+    QMessageBox::warning(
+        this, kAppName,
+        tr("Could not check for updates: %1\n\nCheck your Internet connection and try again.").arg(reason)
+    );
+  });
+
   connect(m_guiDupeChecker, &QLocalServer::newConnection, this, &MainWindow::showAndActivate);
 
   connect(ui->btnEditName, &QPushButton::clicked, this, &MainWindow::showHostNameEditor);
@@ -461,9 +485,22 @@ void MainWindow::openAboutDialog()
   about.exec();
 }
 
-void MainWindow::openGetNewVersionUrl() const
+void MainWindow::openGetNewVersionUrl()
 {
-  QDesktopServices::openUrl(QUrl(kUrlDownload));
+  const auto &info = m_versionChecker.latest();
+  if (!info.isValid()) {
+    QDesktopServices::openUrl(QUrl(kUrlDownload));
+    return;
+  }
+
+  UpdateDialog dialog(info, this);
+  dialog.exec();
+}
+
+void MainWindow::checkForUpdates()
+{
+  m_manualUpdateCheck = true;
+  m_versionChecker.checkLatest();
 }
 
 void MainWindow::openSettings()
@@ -671,6 +708,8 @@ void MainWindow::createMenuBar()
 
   m_menuHelp->addAction(m_actionAbout);
   m_menuHelp->addAction(m_actionShowHelp);
+  m_actionCheckUpdates = m_menuHelp->addAction(QIcon::fromTheme(QStringLiteral("software-updates-release")), QString());
+  connect(m_actionCheckUpdates, &QAction::triggered, this, &MainWindow::checkForUpdates);
 
   auto menuBar = new QMenuBar(this);
   menuBar->addMenu(m_menuFile);
@@ -1067,6 +1106,8 @@ void MainWindow::updateText()
   m_actionAbout->setText(tr("About %1...").arg(kAppName));
 
   m_actionShowHelp->setText(tr("View &Help"));
+  if (m_actionCheckUpdates)
+    m_actionCheckUpdates->setText(tr("Check for &Updates..."));
 
   //: start / restart core shortcut
   m_actionStartCore->setShortcut(QKeySequence(tr("Ctrl+S")));

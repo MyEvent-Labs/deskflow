@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Deskflow, MyEvent Labs Edition: one keyboard and mouse for every computer</title>
+  <meta name="description" content="Share one keyboard and mouse between Windows 11, macOS and Linux computers. Encrypted, with screen layout, a built-in updater and light and dark mode. Published by MyEvent Labs.">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="Deskflow, MyEvent Labs Edition">
+  <meta property="og:description" content="One keyboard and mouse across Windows 11, macOS and Linux. Encrypted and open source.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="theme.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="top">
+    <a class="brand" href="https://www.myevent-labs.io" aria-label="MyEvent Labs website">
+      <svg class="mark" viewBox="0 0 372 215" aria-hidden="true" focusable="false">
+        <g transform="translate(0 2)">
+          <path fill="currentColor" d="M5 210Q0 210 2 205L64 6Q66 0 73 0H126L163 58L239 0L220 64L140 127L105 72L59 205Q58 210 52 210Z"/>
+          <path fill="#E4573D" d="M140 127L220 64L175 210H120Q113 210 115 203Z"/>
+          <path fill="#AAB8C2" d="M239 0H298Q304 0 302 6L254 156H364Q371 156 369 162L355 205Q354 210 348 210H175Z"/>
+        </g>
+      </svg>
+      <span class="brand-text"><strong>Deskflow</strong><span>MyEvent Labs Edition</span></span>
+    </a>
+    <nav class="top-nav" aria-label="Page">
+      <a href="#features">Features</a>
+      <a href="#setup">Set up</a>
+      <a href="#downloads">Downloads</a>
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to dark mode">
+        <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3 7 7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Keyboard and mouse sharing</p>
+        <h1>One keyboard and mouse for every computer on the desk.</h1>
+        <p class="lede">Move the pointer off the edge of one screen and it lands on the next computer. Windows 11, macOS and Linux, over your own network, encrypted.</p>
+        <div class="cta">
+          <a id="primary-download" class="btn btn-primary" href="https://github.com/MyEvent-Labs/deskflow/releases/latest">Download</a>
+          <a class="btn" href="#downloads">All downloads</a>
+        </div>
+        <p id="release-line" class="release-line" role="status">Checking the latest release...</p>
+      </div>
+
+      <figure class="desk" aria-label="Three computers arranged side by side. The server is in the middle with a client on each side.">
+        <div class="screen client"><span class="os">macOS</span><span class="name">edit-mac</span></div>
+        <div class="screen server"><span class="os">Windows 11</span><span class="name">control-pc</span><span class="tag">Server</span><span class="pointer" aria-hidden="true"></span></div>
+        <div class="screen client"><span class="os">Omarchy</span><span class="name">graphics</span></div>
+        <figcaption>Drag each computer to where it sits on your desk. The pointer crosses where the screens meet.</figcaption>
+      </figure>
+    </section>
+
+    <section id="features" class="band">
+      <h2>What you get</h2>
+      <ul class="features">
+        <li><h3>Arrange your screens</h3><p>Place each computer on a grid to match the desk: left, right, above or below. The pointer crosses at the edges you set.</p></li>
+        <li><h3>You choose the server</h3><p>Pick the computer with the keyboard and mouse as the server. Every other computer connects to it as a client.</p></li>
+        <li><h3>Encrypted by default</h3><p>Connections use TLS. Each client shows the server's fingerprint the first time, so you can confirm it is your computer before trusting it.</p></li>
+        <li><h3>Built-in updater</h3><p>The app checks for a new release, downloads the installer and opens it only if its SHA-256 matches the published one.</p></li>
+        <li><h3>Light and dark mode</h3><p>Follow the operating system, or set light or dark in Preferences.</p></li>
+        <li><h3>Shared clipboard</h3><p>Copy on one computer and paste on another.</p></li>
+      </ul>
+    </section>
+
+    <section id="setup" class="band">
+      <h2>Set up in three steps</h2>
+      <ol class="steps">
+        <li><h3>Install on every computer</h3><p>Use the installer for each operating system from the downloads below.</p></li>
+        <li><h3>Start the server</h3><p>On the computer with the keyboard and mouse, choose <em>Use this computer's keyboard and mouse</em>, then arrange the screens.</p></li>
+        <li><h3>Connect the clients</h3><p>On each other computer, choose <em>Use another computer's keyboard and mouse</em>, enter the server's address and confirm its fingerprint.</p></li>
+      </ol>
+    </section>
+
+    <section id="downloads" class="band">
+      <h2>Downloads</h2>
+      <p id="downloads-note" class="note">Loading the file list...</p>
+      <ul id="download-list" class="downloads" hidden></ul>
+      <p class="note"><a href="https://github.com/MyEvent-Labs/deskflow/releases">All releases and checksums on GitHub</a></p>
+
+      <div class="notes">
+        <h3>Before you install</h3>
+        <ul>
+          <li><strong>macOS:</strong> the app is not yet notarised by Apple. If macOS says the app is damaged or cannot be opened, run <code>xattr -cr /Applications/Deskflow.app</code> in Terminal, then open it. It also needs Accessibility permission to control the pointer.</li>
+          <li><strong>Windows:</strong> install the <a href="https://aka.ms/vc14/vc_redist.x64.exe">Microsoft Visual C++ Redistributable</a> first. The installer is not yet code signed, so SmartScreen may ask you to confirm before it runs.</li>
+          <li><strong>Linux on Wayland:</strong> your desktop must support the Input Capture and Remote Desktop portals. On Arch and Omarchy, install the package with <code>sudo pacman -U</code>.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-col">
+      <p><strong>MyEvent Labs</strong></p>
+      <p>The digital systems and product division of MyEvent Productions.</p>
+      <p><a href="https://www.myevent-labs.io">myevent-labs.io</a></p>
+    </div>
+    <nav class="foot-col" aria-label="MyEvent Labs on social media">
+      <p><strong>Follow</strong></p>
+      <ul class="social">
+        <li><a href="https://www.linkedin.com/company/myevent-labs" rel="noopener">LinkedIn</a></li>
+        <li><a href="https://www.instagram.com/myeventlabs" rel="noopener">Instagram</a></li>
+        <li><a href="https://www.facebook.com/profile.php?id=61594440112583" rel="noopener">Facebook</a></li>
+        <li><a href="https://x.com/MyEventLabs" rel="noopener">X</a></li>
+        <li><a href="https://www.threads.com/@myeventlabs" rel="noopener">Threads</a></li>
+        <li><a href="https://www.tiktok.com/@myeventlabs" rel="noopener">TikTok</a></li>
+        <li><a href="https://youtube.com/@myevent-labs" rel="noopener">YouTube</a></li>
+      </ul>
+    </nav>
+    <div class="foot-col">
+      <p><strong>Open source</strong></p>
+      <p>This edition is built from <a href="https://github.com/deskflow/deskflow">Deskflow</a>, the open source project by the Deskflow developers, and is released under the GNU GPL version 2.</p>
+      <p><a href="https://github.com/MyEvent-Labs/deskflow">Source code</a> · <a href="https://github.com/MyEvent-Labs/deskflow/blob/master/LICENSE">Licence</a></p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -29,6 +29,7 @@ add_library(${target} STATIC
   Messages.cpp
   Messages.h
   StyleUtils.h
+  UpdateInfo.h
   TlsUtility.cpp
   TlsUtility.h
   VersionChecker.cpp
@@ -69,6 +70,8 @@ add_library(${target} STATIC
   dialogs/SettingsDialog.cpp
   dialogs/SettingsDialog.h
   dialogs/SettingsDialog.ui
+  dialogs/UpdateDialog.cpp
+  dialogs/UpdateDialog.h
   ipc/IpcClient.cpp
   ipc/IpcClient.h
   ipc/DaemonIpcClient.cpp

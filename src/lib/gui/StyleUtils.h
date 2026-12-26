@@ -1,11 +1,13 @@
 /*
  * Deskflow -- mouse and keyboard sharing utility
+ * SPDX-FileCopyrightText: (C) 2026 MyEvent Labs
  * SPDX-FileCopyrightText: (C) 2024 Synergy App Ltd
  * SPDX-License-Identifier: GPL-2.0-only WITH LicenseRef-OpenSSL-Exception
  */
 
 #pragma once
 
+#include <QApplication>
 #include <QDir>
 #include <QFileInfoList>
 #include <QFontDatabase>
@@ -48,6 +50,112 @@ inline void updateIconTheme()
   else
     QIcon::setFallbackThemeName(themeName);
   QIcon::setFallbackSearchPaths({QStringLiteral(":/icons/%1").arg(themeName)});
+}
+
+inline const auto kColorSchemeSystem = QStringLiteral("system");
+inline const auto kColorSchemeLight = QStringLiteral("light");
+inline const auto kColorSchemeDark = QStringLiteral("dark");
+
+/**
+ * @brief A complete palette for a forced light or dark appearance
+ * Used where the platform can not switch the appearance of a single application.
+ */
+inline QPalette forcedPalette(bool dark)
+{
+  const QColor accent(0xA6, 0x31, 0x20);
+  QPalette p;
+  if (dark) {
+    const QColor window(0x1B, 0x20, 0x27);
+    const QColor base(0x12, 0x16, 0x1C);
+    const QColor text(0xF4, 0xF1, 0xEA);
+    const QColor disabled(0x7A, 0x80, 0x88);
+    p.setColor(QPalette::Window, window);
+    p.setColor(QPalette::WindowText, text);
+    p.setColor(QPalette::Base, base);
+    p.setColor(QPalette::AlternateBase, window);
+    p.setColor(QPalette::ToolTipBase, base);
+    p.setColor(QPalette::ToolTipText, text);
+    p.setColor(QPalette::Text, text);
+    p.setColor(QPalette::PlaceholderText, disabled);
+    p.setColor(QPalette::Button, QColor(0x2A, 0x31, 0x3B));
+    p.setColor(QPalette::ButtonText, text);
+    p.setColor(QPalette::BrightText, Qt::white);
+    p.setColor(QPalette::Link, QColor(0xF0, 0x8A, 0x75));
+    p.setColor(QPalette::LinkVisited, QColor(0xD9, 0x9A, 0x8E));
+    p.setColor(QPalette::Highlight, accent);
+    p.setColor(QPalette::HighlightedText, Qt::white);
+    p.setColor(QPalette::Light, QColor(0x3A, 0x42, 0x4E));
+    p.setColor(QPalette::Midlight, QColor(0x30, 0x37, 0x42));
+    p.setColor(QPalette::Mid, QColor(0x24, 0x2A, 0x33));
+    p.setColor(QPalette::Dark, QColor(0x0C, 0x0F, 0x13));
+    p.setColor(QPalette::Shadow, Qt::black);
+    p.setColor(QPalette::Disabled, QPalette::WindowText, disabled);
+    p.setColor(QPalette::Disabled, QPalette::Text, disabled);
+    p.setColor(QPalette::Disabled, QPalette::ButtonText, disabled);
+  } else {
+    const QColor window(0xF4, 0xF1, 0xEA);
+    const QColor text(0x10, 0x1D, 0x2B);
+    const QColor disabled(0x8A, 0x8F, 0x96);
+    p.setColor(QPalette::Window, window);
+    p.setColor(QPalette::WindowText, text);
+    p.setColor(QPalette::Base, Qt::white);
+    p.setColor(QPalette::AlternateBase, window);
+    p.setColor(QPalette::ToolTipBase, Qt::white);
+    p.setColor(QPalette::ToolTipText, text);
+    p.setColor(QPalette::Text, text);
+    p.setColor(QPalette::PlaceholderText, disabled);
+    p.setColor(QPalette::Button, QColor(0xE9, 0xE5, 0xDC));
+    p.setColor(QPalette::ButtonText, text);
+    p.setColor(QPalette::BrightText, Qt::white);
+    p.setColor(QPalette::Link, QColor(0x8C, 0x29, 0x1A));
+    p.setColor(QPalette::LinkVisited, QColor(0x6E, 0x2A, 0x20));
+    p.setColor(QPalette::Highlight, accent);
+    p.setColor(QPalette::HighlightedText, Qt::white);
+    p.setColor(QPalette::Light, Qt::white);
+    p.setColor(QPalette::Midlight, QColor(0xEE, 0xEB, 0xE3));
+    p.setColor(QPalette::Mid, QColor(0xC9, 0xC4, 0xB9));
+    p.setColor(QPalette::Dark, QColor(0xA8, 0xA3, 0x98));
+    p.setColor(QPalette::Shadow, QColor(0x60, 0x5C, 0x54));
+    p.setColor(QPalette::Disabled, QPalette::WindowText, disabled);
+    p.setColor(QPalette::Disabled, QPalette::Text, disabled);
+    p.setColor(QPalette::Disabled, QPalette::ButtonText, disabled);
+  }
+  return p;
+}
+
+/**
+ * @brief Applies the appearance chosen in the preferences
+ * @param scheme "system" follows the operating system, "light" and "dark" force that appearance
+ */
+inline void applyColorScheme(const QString &scheme)
+{
+  const bool dark = scheme == kColorSchemeDark;
+  const bool light = scheme == kColorSchemeLight;
+
+#if QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
+  auto requested = Qt::ColorScheme::Unknown;
+  if (dark)
+    requested = Qt::ColorScheme::Dark;
+  else if (light)
+    requested = Qt::ColorScheme::Light;
+  QGuiApplication::styleHints()->setColorScheme(requested);
+#endif
+
+#if !defined(Q_OS_WIN) && !defined(Q_OS_MACOS)
+  // Not every Linux desktop lets one application pick its own appearance (Hyprland and
+  // other compositors without a platform theme do not), so the palette is set as well.
+  if (dark || light)
+    QApplication::setPalette(forcedPalette(dark));
+  else
+    QApplication::setPalette(QPalette());
+#elif QT_VERSION < QT_VERSION_CHECK(6, 8, 0)
+  if (dark || light)
+    QApplication::setPalette(forcedPalette(dark));
+  else
+    QApplication::setPalette(QPalette());
+#endif
+
+  updateIconTheme();
 }
 } // namespace deskflow::gui
 

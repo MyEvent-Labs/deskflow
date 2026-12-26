@@ -14,7 +14,10 @@ const auto kDaemonBinName = "@CMAKE_PROJECT_NAME@-daemon";
 const auto kDaemonIpcName = "@CMAKE_PROJECT_NAME@-daemon";
 const auto kRevFqdnName = "@CMAKE_PROJECT_REV_FQDN@";
 
+const auto kEditionName = "MyEvent Labs Edition";
+
 const auto kCopyright = //
+    "MyEvent Labs Edition changes Copyright (C) 2026 MyEvent Labs\n"
     "Copyright @CMAKE_PROJECT_COPYRIGHT@\n"
     "Copyright (C) 2012-2025 Synergy App Ltd\n"
     "Copyright (C) 2009-2012 Nick Bolton\n"

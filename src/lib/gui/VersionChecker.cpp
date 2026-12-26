@@ -1,5 +1,6 @@
 /*
  * Deskflow -- mouse and keyboard sharing utility
+ * SPDX-FileCopyrightText: (C) 2026 MyEvent Labs
  * SPDX-FileCopyrightText: (C) 2012 Synergy App Ltd
  * SPDX-License-Identifier: GPL-2.0-only WITH LicenseRef-OpenSSL-Exception
  */
@@ -9,13 +10,19 @@
 #include "common/Settings.h"
 #include "common/VersionInfo.h"
 
-#include <QLocale>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
 #include <QNetworkRequest>
-#include <QProcess>
 #include <QRegularExpression>
 #include <climits>
+
+namespace {
+//! Give up on an update check that sends nothing for this long (ms)
+const auto kCheckTimeout = 15000;
+} // namespace
 
 VersionChecker::VersionChecker(QObject *parent) : QObject(parent), m_network{new QNetworkAccessManager(this)}
 {
@@ -29,38 +36,89 @@ void VersionChecker::checkLatest() const
   auto request = QNetworkRequest(url);
   auto userAgent = QString("%1 %2 on %3").arg(kAppName, kVersion, QSysInfo::prettyProductName());
   request.setHeader(QNetworkRequest::UserAgentHeader, userAgent);
-  request.setRawHeader("X-Deskflow-Version", kVersion);
-  request.setRawHeader("X-Deskflow-Language", qPrintable(QLocale::system().name()));
+  request.setRawHeader("Accept", "application/vnd.github+json, text/plain");
+  request.setTransferTimeout(kCheckTimeout);
   m_network->get(request);
+}
+
+UpdateInfo VersionChecker::parseResponse(const QByteArray &body)
+{
+  static const QRegularExpression versionRe(QStringLiteral("^\\d+\\.\\d+\\.\\d+([.-][0-9A-Za-z.-]+)?$"));
+
+  UpdateInfo info;
+  const auto text = body.trimmed();
+  QString version;
+
+  if (text.startsWith('{')) {
+    const auto doc = QJsonDocument::fromJson(text);
+    if (!doc.isObject())
+      return info;
+
+    const auto release = doc.object();
+    version = release.value(QStringLiteral("tag_name")).toString().trimmed();
+    info.pageUrl = QUrl(release.value(QStringLiteral("html_url")).toString());
+    info.notes = release.value(QStringLiteral("body")).toString();
+
+    const auto assets = release.value(QStringLiteral("assets")).toArray();
+    for (const auto &value : assets) {
+      const auto object = value.toObject();
+      UpdateAsset asset;
+      asset.name = object.value(QStringLiteral("name")).toString();
+      asset.url = QUrl(object.value(QStringLiteral("browser_download_url")).toString());
+      asset.size = object.value(QStringLiteral("size")).toInteger();
+
+      // the digest is published as "sha256:<hex>"
+      const auto digest = object.value(QStringLiteral("digest")).toString();
+      static const auto digestPrefix = QStringLiteral("sha256:");
+      if (digest.startsWith(digestPrefix, Qt::CaseInsensitive))
+        asset.sha256 = digest.mid(digestPrefix.size()).trimmed().toLower();
+
+      if (asset.isValid())
+        info.assets.append(asset);
+    }
+  } else {
+    version = QString::fromUtf8(text);
+  }
+
+  if (version.startsWith('v', Qt::CaseInsensitive))
+    version.remove(0, 1);
+
+  if (versionRe.match(version).hasMatch())
+    info.version = version;
+
+  return info;
 }
 
 void VersionChecker::replyFinished(QNetworkReply *reply)
 {
+  reply->deleteLater();
   const auto httpStatus = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
   if (reply->error() != QNetworkReply::NoError) {
     qWarning("version check server error: %s", qPrintable(reply->errorString()));
-    qWarning("version check server response: %s", qPrintable(QString(reply->readAll())));
     qWarning("error checking for updates, http status: %d", httpStatus);
+    Q_EMIT checkFailed(reply->errorString());
     return;
   }
 
   qDebug("version check server success, http status: %d", httpStatus);
 
-  const auto newestVersion = QString(reply->readAll());
-  reply->deleteLater();
-  qDebug("version check response: %s", qPrintable(newestVersion));
-
-  if (newestVersion.isEmpty()) {
-    qWarning() << "version check is response is empty";
+  const auto info = parseResponse(reply->readAll());
+  if (!info.isValid()) {
+    qWarning() << "version check response has no usable version";
+    Q_EMIT checkFailed(tr("The update server sent a reply that could not be read."));
     return;
   }
 
-  if (compareVersions(kVersion, newestVersion) > 0) {
+  qDebug("version check response: %s", qPrintable(info.version));
+
+  if (compareVersions(kVersion, info.version) > 0) {
     qWarning().noquote() //
-        << QStringLiteral("current version %1 out of date, update available: %2").arg(kVersion, newestVersion);
-    Q_EMIT updateFound(newestVersion);
+        << QStringLiteral("current version %1 out of date, update available: %2").arg(kVersion, info.version);
+    m_latest = info;
+    Q_EMIT updateFound(info.version);
   } else {
     qDebug().noquote() << QStringLiteral("current version %1 is upto date").arg(kVersion);
+    Q_EMIT upToDate();
   }
 }
 
@@ -106,6 +164,10 @@ int VersionChecker::compareVersions(const QString &left, const QString &right)
 
   QStringList leftNumberParts = leftNumber.split(".");
   QStringList rightNumberParts = rightNumber.split(".");
+
+  // a version needs at least major.minor.patch, without it there is nothing to compare
+  if (leftNumberParts.size() < 3 || rightNumberParts.size() < 3)
+    return 0;
 
   auto leftStagePart = leftParts.size() > 1 ? leftParts.at(1) : "";
   auto rightStagePart = rightParts.size() > 1 ? rightParts.at(1) : "";

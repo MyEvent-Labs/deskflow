@@ -11,9 +11,11 @@
 
 #include "common/Constants.h"
 #include "common/Settings.h"
+#include "common/UrlConstants.h"
 #include "common/VersionInfo.h"
 
 #include <QClipboard>
+#include <QLabel>
 
 AboutDialog::AboutDialog(QWidget *parent) : QDialog(parent), ui{std::make_unique<Ui::AboutDialog>()}
 {
@@ -23,7 +25,8 @@ AboutDialog::AboutDialog(QWidget *parent) : QDialog(parent), ui{std::make_unique
   const QSize pixmapSize(px, px);
   ui->lblIcon->setFixedSize(pixmapSize);
 
-  ui->lblIcon->setPixmap(QPixmap(QIcon::fromTheme(kRevFqdnName).pixmap(QSize().scaled(pixmapSize, Qt::KeepAspectRatio)))
+  ui->lblIcon->setPixmap(
+      QPixmap(QIcon::fromTheme(kRevFqdnName).pixmap(QSize().scaled(pixmapSize, Qt::KeepAspectRatio)))
   );
 
   ui->btnCopyVersion->setIcon(QIcon::fromTheme(QIcon::ThemeIcon::EditCopy));
@@ -32,6 +35,33 @@ AboutDialog::AboutDialog(QWidget *parent) : QDialog(parent), ui{std::make_unique
   ui->lblVersion->setText(kDisplayVersion);
   ui->lblDescription->setText(kAppDescription);
   ui->lblCopyright->setText(kCopyright);
+
+  // MyEvent Labs edition: who publishes this build, where to follow them, and where it comes from
+  const auto link = [](const QString &url, const QString &text) {
+    return QStringLiteral("<a href=\"%1\">%2</a>").arg(url, text);
+  };
+  const QStringList socials = {
+      link(kUrlVendor, tr("Website")),
+      link(kUrlVendorLinkedIn, QStringLiteral("LinkedIn")),
+      link(kUrlVendorInstagram, QStringLiteral("Instagram")),
+      link(kUrlVendorFacebook, QStringLiteral("Facebook")),
+      link(kUrlVendorX, QStringLiteral("X")),
+      link(kUrlVendorThreads, QStringLiteral("Threads")),
+      link(kUrlVendorTikTok, QStringLiteral("TikTok")),
+      link(kUrlVendorYouTube, QStringLiteral("YouTube")),
+  };
+  auto *lblEdition = new QLabel(this);
+  lblEdition->setTextFormat(Qt::RichText);
+  lblEdition->setOpenExternalLinks(true);
+  lblEdition->setWordWrap(true);
+  lblEdition->setText(QStringLiteral("<p><b>%1</b><br/>%2</p><p>%3</p><p>%4</p>")
+                          .arg(
+                              QString::fromUtf8(kEditionName),
+                              tr("Published by %1, based on the open source %2 project.")
+                                  .arg(link(kUrlVendor, kVendorName), link(kUrlUpstream, QStringLiteral("Deskflow"))),
+                              socials.join(QStringLiteral(" &middot; ")), link(kUrlApp, tr("Source code and releases"))
+                          ));
+  ui->verticalLayout->insertWidget(ui->verticalLayout->indexOf(ui->lblCopyright) + 1, lblEdition);
 
   // Use non-breaking space in each awesome dev name so names are not split across lines.
   QStringList devsNbsp;

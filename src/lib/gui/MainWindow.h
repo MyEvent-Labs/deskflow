@@ -96,7 +96,8 @@ private:
 
   void clearSettings();
   void openAboutDialog();
-  void openGetNewVersionUrl() const;
+  void openGetNewVersionUrl();
+  void checkForUpdates();
   void openSettings();
   void startCore();
   void stopCore();
@@ -193,6 +194,9 @@ private:
 
   // Window Actions
   QAction *m_actionAbout = nullptr;
+  QAction *m_actionCheckUpdates = nullptr;
+  //! true while a check started from the menu is waiting for its answer
+  bool m_manualUpdateCheck = false;
   QAction *m_actionMinimize = nullptr;
   QAction *m_actionQuit = nullptr;
   QAction *m_actionTrayQuit = nullptr;
