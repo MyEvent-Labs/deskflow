@@ -319,7 +319,7 @@ void UpdateDialog::openInstaller()
   if (m_platform == kPlatformWindows) {
     if (QProcess::startDetached(QStringLiteral("msiexec.exe"), {QStringLiteral("/i"), nativePath})) {
       m_lblStatus->setText(
-          tr("The checksum matched and the installer is open. Follow its steps, it restarts %1 for you.").arg(kAppName)
+          tr("The checksum matched and the installer is open. Follow its steps, then open %1 again.").arg(kAppName)
       );
     } else {
       m_lblStatus->setText(tr("The checksum matched. Open this file to install the update: %1").arg(nativePath));
