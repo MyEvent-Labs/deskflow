@@ -12,7 +12,8 @@
 
 namespace kvmspace::gui::ipc {
 
-CoreIpcClient::CoreIpcClient(QObject *parent) : IpcClient(parent, kCoreIpcName, QStringLiteral("core"))
+// The background service can take several seconds to start the core, so keep trying for about 15 seconds
+CoreIpcClient::CoreIpcClient(QObject *parent) : IpcClient(parent, kCoreIpcName, QStringLiteral("core"), 60, 250)
 {
   // do nothing
 }

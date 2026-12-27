@@ -14,15 +14,26 @@
 
 namespace kvmspace::gui::ipc {
 
-IpcClient::IpcClient(QObject *parent, const QString &socketName, const QString &typeName)
+IpcClient::IpcClient(
+    QObject *parent, const QString &socketName, const QString &typeName, int retryLimit, int retryDelay
+)
     : QObject(parent),
       m_socket{new QLocalSocket(this)},
       m_socketName(socketName), // NOSONAR - Qt memory
+      m_retryLimit(retryLimit),
+      m_retryDelay(retryDelay),
       m_typeName(typeName)
 {
   connect(m_socket, &QLocalSocket::disconnected, this, &IpcClient::handleDisconnected);
   connect(m_socket, &QLocalSocket::errorOccurred, this, &IpcClient::handleErrorOccurred);
   connect(m_socket, &QLocalSocket::readyRead, this, &IpcClient::handleReadyRead);
+
+  // Connected once here, not per attempt, so a late success sends a single hello
+  connect(m_socket, &QLocalSocket::connected, this, [this] {
+    const auto versionId = QStringLiteral("%1+%2").arg(kVersion, kVersionGitSha);
+    m_socket->write(QStringLiteral("hello=%1\n").arg(versionId).toUtf8());
+    qDebug().noquote() << QStringLiteral("%1 ipc client sent hello with version: %2").arg(m_typeName, versionId);
+  });
 }
 
 void IpcClient::connectToServer()
@@ -44,14 +55,15 @@ void IpcClient::connectToServer()
   }
 
   m_retryCount = 0;
+  m_retryPending = false;
   attemptConnection();
 }
 
 void IpcClient::attemptConnection()
 {
-  if (const int retryLimit = 3; m_retryCount >= retryLimit) {
-    qWarning().noquote() << QStringLiteral("%1 ipc client failed to connect after %2 attempts")
-                                .arg(m_typeName, QString::number(retryLimit));
+  if (m_retryCount >= m_retryLimit) {
+    qWarning().noquote() << QStringLiteral("%1 ipc client failed to connect after %2 attempts: %3")
+                                .arg(m_typeName, QString::number(m_retryLimit), m_socket->errorString());
     m_state = State::Unconnected;
     Q_EMIT connectionFailed();
     return;
@@ -68,23 +80,25 @@ void IpcClient::attemptConnection()
   m_retryCount++;
 
   connect(
-      m_socket, &QLocalSocket::connected, this,
-      [this] {
-        const auto versionId = QStringLiteral("%1+%2").arg(kVersion, kVersionGitSha);
-        m_socket->write(QStringLiteral("hello=%1\n").arg(versionId).toUtf8());
-        qDebug().noquote() << QStringLiteral("%1 ipc client sent hello with version: %2").arg(m_typeName, versionId);
-      },
-      Qt::SingleShotConnection
-  );
-
-  connect(
       m_socket, &QLocalSocket::errorOccurred, this,
       [this] {
-        qWarning().noquote(
+        // Only a failure while connecting is retried; a later error is handled by handleErrorOccurred
+        if (m_state != State::Connecting)
+          return;
+
+        // The other side may still be starting, so a failed try is only worth a debug line
+        qDebug().noquote(
         ) << QStringLiteral("%1 ipc client failed to connect: %2").arg(m_typeName, m_socket->errorString());
         m_socket->disconnectFromServer();
         m_state = State::Unconnected;
-        QTimer::singleShot(0, this, &IpcClient::attemptConnection);
+        m_retryPending = true;
+        QTimer::singleShot(m_retryDelay, this, [this] {
+          // A disconnect while waiting means nobody wants this connection any more
+          if (!m_retryPending)
+            return;
+          m_retryPending = false;
+          attemptConnection();
+        });
       },
       Qt::SingleShotConnection
   );
@@ -94,6 +108,7 @@ void IpcClient::attemptConnection()
 
 void IpcClient::disconnectFromServer()
 {
+  m_retryPending = false;
   m_state = State::Disconnecting;
   qDebug().noquote() << QStringLiteral("%1 ipc client disconnecting from server").arg(m_typeName);
   m_socket->disconnectFromServer();

@@ -26,7 +26,13 @@ class IpcClient : public QObject
   };
 
 public:
-  explicit IpcClient(QObject *parent, const QString &socketName, const QString &typeName);
+  /**
+   * @param retryLimit how many times to try before giving up
+   * @param retryDelay milliseconds to wait between tries
+   */
+  explicit IpcClient(
+      QObject *parent, const QString &socketName, const QString &typeName, int retryLimit = 3, int retryDelay = 0
+  );
   void connectToServer();
   void disconnectFromServer();
 
@@ -64,6 +70,9 @@ private:
   QString m_socketName;
   QByteArray m_readBuffer;
   int m_retryCount{0};
+  int m_retryLimit;
+  int m_retryDelay;
+  bool m_retryPending{false};
   QString m_typeName;
 };
 
