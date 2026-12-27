@@ -48,6 +48,52 @@ runs:
           exit 1
         fi
 
+    # Opens the app from the disk image the way a user would and checks it stays running
+    - name: macOS launch test
+      if: ${{ runner.os == 'macOS' }}
+      shell: bash
+      run: |
+        dmg=$(ls build/kvmspace-*.dmg | head -1)
+        echo "Y" | hdiutil attach "$dmg" -nobrowse -mountpoint /tmp/kvmspace-launch > /dev/null
+        rm -rf /tmp/kvmspace-app && mkdir /tmp/kvmspace-app
+        cp -R /tmp/kvmspace-launch/KVMspace.app /tmp/kvmspace-app/
+        hdiutil detach /tmp/kvmspace-launch -force || true
+        app=/tmp/kvmspace-app/KVMspace.app
+
+        echo "::group::signature"
+        codesign -dvv "$app" 2>&1 || true
+        codesign --verify --deep --strict --verbose=2 "$app" 2>&1 && echo "signature: valid" || echo "signature: NOT VALID"
+        spctl --assess --type execute -vv "$app" 2>&1 || true
+        lipo -archs "$app/Contents/MacOS/KVMspace" || true
+        echo "::endgroup::"
+
+        # Mark it as downloaded, as a browser would, then open it through Launch Services
+        xattr -w com.apple.quarantine "0081;$(printf '%x' $(date +%s));Safari;" "$app" || true
+        open "$app" 2> /tmp/open-quarantined.log && echo "open (quarantined): accepted" || { echo "open (quarantined): refused"; cat /tmp/open-quarantined.log; }
+        sleep 8
+        pgrep -x KVMspace > /dev/null && echo "running while quarantined: yes" || echo "running while quarantined: no"
+        pkill -x KVMspace || true
+        sleep 2
+
+        xattr -cr "$app"
+        "$app/Contents/MacOS/KVMspace" > /tmp/kvmspace-gui.log 2>&1 &
+        pid=$!
+        sleep 12
+        if kill -0 $pid 2> /dev/null; then
+          echo "PASS: the app started and stayed running"
+          kill $pid || true
+        else
+          wait $pid; code=$?
+          echo "FAIL: the app exited with code $code"
+          cat /tmp/kvmspace-gui.log
+          ls ~/Library/Logs/DiagnosticReports 2> /dev/null | tail -5
+          for r in ~/Library/Logs/DiagnosticReports/KVMspace*; do [ -f "$r" ] && head -80 "$r"; done
+          exit 1
+        fi
+        echo "::group::app output"
+        cat /tmp/kvmspace-gui.log
+        echo "::endgroup::"
+
     # Starts a server and a client from the package and checks they connect over TLS
     - name: Smoke test
       shell: bash
