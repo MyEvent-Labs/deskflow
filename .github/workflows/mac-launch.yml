@@ -1,0 +1,53 @@
+# SPDX-FileCopyrightText: 2026 MyEvent Labs
+# SPDX-License-Identifier: MIT
+
+# Downloads the latest published Apple silicon disk image and checks the app
+# starts on each macOS version GitHub offers.
+name: macOS launch check
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/mac-launch.yml
+
+jobs:
+  launch:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-14, macos-15, macos-26, macos-latest]
+    steps:
+      - name: Download the latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download -R "${{ github.repository }}" -p "*macos-arm64.dmg" -D dl
+
+      - name: Launch
+        run: |
+          sw_vers
+          uname -m
+          echo "Y" | hdiutil attach dl/*.dmg -nobrowse -mountpoint /tmp/kvmspace-launch > /dev/null
+          mkdir /tmp/kvmspace-app
+          cp -R /tmp/kvmspace-launch/KVMspace.app /tmp/kvmspace-app/
+          hdiutil detach /tmp/kvmspace-launch -force || true
+          app=/tmp/kvmspace-app/KVMspace.app
+          xattr -cr "$app"
+          codesign --verify --deep --strict "$app" && echo "signature: valid"
+          "$app/Contents/MacOS/KVMspace" > /tmp/kvmspace-gui.log 2>&1 &
+          pid=$!
+          sleep 12
+          if kill -0 $pid 2> /dev/null; then
+            echo "PASS: the app started and stayed running"
+            kill $pid || true
+            cat /tmp/kvmspace-gui.log
+          else
+            code=0; wait $pid || code=$?
+            echo "FAIL: the app exited with code $code"
+            cat /tmp/kvmspace-gui.log
+            for r in ~/Library/Logs/DiagnosticReports/KVMspace*; do [ -f "$r" ] && head -80 "$r"; done
+            exit 1
+          fi
