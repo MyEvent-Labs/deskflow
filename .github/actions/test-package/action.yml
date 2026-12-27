@@ -67,6 +67,22 @@ runs:
         lipo -archs "$app/Contents/MacOS/KVMspace" || true
         echo "::endgroup::"
 
+        # An ad hoc signature with the hardened runtime makes macOS refuse to load
+        # the bundled Qt frameworks ("different Team IDs"), so the app never opens.
+        for bin in "$app/Contents/MacOS/KVMspace" "$app/Contents/MacOS/kvmspace-core" "$app"/Contents/Frameworks/*.framework; do
+          info=$(codesign -dvv "$bin" 2>&1 || true)
+          if echo "$info" | grep -q "flags=.*adhoc" && echo "$info" | grep -q "flags=.*runtime"; then
+            echo "FAIL: $(basename "$bin") is signed ad hoc with the hardened runtime"
+            exit 1
+          fi
+          if ! echo "$info" | grep -Eq "^(Signature|Authority)="; then
+            echo "FAIL: $(basename "$bin") is not signed"
+            echo "$info"
+            exit 1
+          fi
+        done
+        echo "PASS: signature will load on a Mac without a Developer ID"
+
         echo "::group::minimum macOS of each binary"
         sw_vers
         for bin in "$app/Contents/MacOS/KVMspace" "$app/Contents/MacOS/kvmspace-core" "$app"/Contents/Frameworks/*.framework/Versions/A/Qt* "$app"/Contents/PlugIns/platforms/*.dylib; do

@@ -37,6 +37,11 @@ jobs:
           app=/tmp/kvmspace-app/KVMspace.app
           xattr -cr "$app"
           codesign --verify --deep --strict "$app" && echo "signature: valid"
+          codesign -dvv "$app" 2>&1 | grep -E "flags|Signature|TeamIdentifier"
+          if codesign -dvv "$app" 2>&1 | grep -q "flags=.*adhoc.*runtime"; then
+            echo "FAIL: signed ad hoc with the hardened runtime; macOS will not load the Qt frameworks"
+            exit 1
+          fi
           "$app/Contents/MacOS/KVMspace" > /tmp/kvmspace-gui.log 2>&1 &
           pid=$!
           sleep 12
