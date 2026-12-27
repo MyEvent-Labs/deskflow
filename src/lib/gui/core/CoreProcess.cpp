@@ -452,39 +452,7 @@ void CoreProcess::start(std::optional<ProcessMode> processModeOption)
         }
 
         // Delay briefly to give the core process time to start its IPC server.
-        QTimer::singleShot(kRetryDelay, this, [this] {
-          if (m_processState != ProcessState::Started) {
-            return;
-          }
-
-          if (m_coreIpcClient) {
-            m_coreIpcClient->disconnectFromServer();
-            m_coreIpcClient->deleteLater();
-            m_coreIpcClient = nullptr;
-          }
-
-          m_coreIpcClient = new ipc::CoreIpcClient(this);
-
-          // queued so a modal dialog opened by a handler can't block readyRead and strand later messages
-          connect(
-              m_coreIpcClient, &ipc::CoreIpcClient::commandReceived, this, &CoreProcess::onCoreIpcMessageReceived,
-              Qt::QueuedConnection
-          );
-          connect(m_coreIpcClient, &ipc::CoreIpcClient::connected, this, [] {
-            qDebug("connected to core ipc server");
-          });
-          connect(m_coreIpcClient, &ipc::CoreIpcClient::connectionFailed, this, [] {
-            qWarning("failed to establish core ipc connection");
-          });
-          connect(m_coreIpcClient, &ipc::CoreIpcClient::serverShutdown, this, [this, client = m_coreIpcClient] {
-            qDebug("core ipc server shut down cleanly");
-            client->deleteLater();
-            if (m_coreIpcClient == client)
-              m_coreIpcClient = nullptr;
-          });
-
-          m_coreIpcClient->connectToServer();
-        });
+        QTimer::singleShot(kRetryDelay, this, &CoreProcess::connectCoreIpc);
       },
       static_cast<Qt::ConnectionType>(Qt::SingleShotConnection | Qt::QueuedConnection)
   );
@@ -496,6 +464,62 @@ void CoreProcess::start(std::optional<ProcessMode> processModeOption)
   }
 
   m_lastProcessMode = processMode;
+}
+
+void CoreProcess::connectCoreIpc()
+{
+  if (m_processState != ProcessState::Started) {
+    return;
+  }
+
+  if (m_coreIpcClient) {
+    m_coreIpcClient->disconnectFromServer();
+    m_coreIpcClient->deleteLater();
+    m_coreIpcClient = nullptr;
+  }
+
+  m_coreIpcClient = new ipc::CoreIpcClient(this);
+  auto *client = m_coreIpcClient;
+
+  // The core can be restarted without the GUI asking (the service does this when the
+  // settings file changes), so a lost connection is retried for as long as the core is
+  // meant to be running. Without it the GUI never hears about fingerprints to approve.
+  auto reconnectLater = [this, client] {
+    QTimer::singleShot(kRetryDelay, this, [this, client] {
+      if (m_coreIpcClient == client || m_coreIpcClient == nullptr)
+        connectCoreIpc();
+    });
+  };
+
+  // queued so a modal dialog opened by a handler can't block readyRead and strand later messages
+  connect(
+      client, &ipc::CoreIpcClient::commandReceived, this, &CoreProcess::onCoreIpcMessageReceived, Qt::QueuedConnection
+  );
+  connect(client, &ipc::CoreIpcClient::connected, this, [this] {
+    if (m_coreIpcLost)
+      qInfo("connection to the core is back");
+    m_coreIpcLost = false;
+    qDebug("connected to core ipc server");
+  });
+  connect(client, &ipc::CoreIpcClient::connectionFailed, this, [this, reconnectLater] {
+    if (m_processState != ProcessState::Started)
+      return;
+    if (!m_coreIpcLost)
+      qWarning("no connection to the core, trying again until it answers");
+    m_coreIpcLost = true;
+    reconnectLater();
+  });
+  connect(client, &ipc::CoreIpcClient::serverShutdown, this, [this, client, reconnectLater] {
+    qDebug("core ipc server shut down cleanly");
+    client->deleteLater();
+    if (m_coreIpcClient == client)
+      m_coreIpcClient = nullptr;
+    else
+      return;
+    reconnectLater();
+  });
+
+  client->connectToServer();
 }
 
 void CoreProcess::stop(std::optional<ProcessMode> processModeOption)
