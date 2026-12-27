@@ -12,7 +12,7 @@ Get the installer for each computer from the [latest release](https://github.com
 | --- | --- |
 | Windows 11 and 10, Intel or AMD | `kvmspace-<version>-win-x64.msi` |
 | Windows 11 on Arm | `kvmspace-<version>-win-arm64.msi` |
-| macOS, Apple silicon (macOS 14 or later) | `kvmspace-<version>-macos-arm64.dmg` |
+| macOS, Apple silicon (macOS 13 or later) | `kvmspace-<version>-macos-arm64.dmg` |
 | macOS, Intel (macOS 12 or later) | `kvmspace-<version>-macos-x86_64.dmg` |
 | Arch Linux and Omarchy | `kvmspace-<version>-arch-x86_64.pkg.tar.zst` |
 | Debian, Ubuntu, Fedora | the `.deb` or `.rpm` for your distribution |

@@ -30,7 +30,7 @@
     { test: /-win-arm64\.msi$/, os: 'windows-arm', label: 'Windows 11 on Arm', detail: 'Installer, Snapdragon (arm64)' },
     { test: /-win-x64-portable\.zip$/, os: '', label: 'Windows portable', detail: 'Zip, no install, x64' },
     { test: /-win-arm64-portable\.zip$/, os: '', label: 'Windows portable on Arm', detail: 'Zip, no install, arm64' },
-    { test: /-macos-arm64\.dmg$/, os: 'mac', label: 'macOS, Apple silicon', detail: 'Disk image, M-series Macs, macOS 14 or later' },
+    { test: /-macos-arm64\.dmg$/, os: 'mac', label: 'macOS, Apple silicon', detail: 'Disk image, M-series Macs, macOS 13 or later' },
     { test: /-macos-x86_64\.dmg$/, os: 'mac-intel', label: 'macOS, Intel', detail: 'Disk image, Intel Macs, macOS 12 or later' },
     { test: /-arch-x86_64\.pkg\.tar\.zst$/, os: 'arch', label: 'Arch Linux and Omarchy', detail: 'pacman package, x86_64' },
     { test: /ubuntu.*\.deb$/, os: 'deb', label: 'Ubuntu', detail: 'deb package, x86_64' },
