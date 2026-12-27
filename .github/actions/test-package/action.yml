@@ -67,13 +67,12 @@ runs:
         lipo -archs "$app/Contents/MacOS/KVMspace" || true
         echo "::endgroup::"
 
-        # Mark it as downloaded, as a browser would, then open it through Launch Services
-        xattr -w com.apple.quarantine "0081;$(printf '%x' $(date +%s));Safari;" "$app" || true
-        open "$app" 2> /tmp/open-quarantined.log && echo "open (quarantined): accepted" || { echo "open (quarantined): refused"; cat /tmp/open-quarantined.log; }
-        sleep 8
-        pgrep -x KVMspace > /dev/null && echo "running while quarantined: yes" || echo "running while quarantined: no"
-        pkill -x KVMspace || true
-        sleep 2
+        echo "::group::minimum macOS of each binary"
+        sw_vers
+        for bin in "$app/Contents/MacOS/KVMspace" "$app/Contents/MacOS/kvmspace-core" "$app"/Contents/Frameworks/*.framework/Versions/A/Qt* "$app"/Contents/PlugIns/platforms/*.dylib; do
+          echo "$(basename "$bin"): $(vtool -show-build "$bin" 2> /dev/null | awk '/minos/ {print "minos " $2} /sdk/ {print "sdk " $2}' | tr '\n' ' ')"
+        done
+        echo "::endgroup::"
 
         xattr -cr "$app"
         "$app/Contents/MacOS/KVMspace" > /tmp/kvmspace-gui.log 2>&1 &
@@ -83,7 +82,7 @@ runs:
           echo "PASS: the app started and stayed running"
           kill $pid || true
         else
-          wait $pid; code=$?
+          code=0; wait $pid || code=$?
           echo "FAIL: the app exited with code $code"
           cat /tmp/kvmspace-gui.log
           ls ~/Library/Logs/DiagnosticReports 2> /dev/null | tail -5
