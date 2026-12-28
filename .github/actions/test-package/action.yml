@@ -147,3 +147,31 @@ runs:
           echo "Smoke test FAILED: server and client did not connect" >> $GITHUB_STEP_SUMMARY
           exit 1
         fi
+
+    # A Mac that has not given Accessibility permission must get an explanation
+    # on screen, the app must not close by itself. Runs last, it removes the permission.
+    - name: macOS launch test without Accessibility permission
+      if: ${{ runner.os == 'macOS' }}
+      shell: bash
+      run: |
+        app=/tmp/kvmspace-app/KVMspace.app
+        sudo tccutil reset Accessibility || tccutil reset Accessibility || true
+        "$app/Contents/MacOS/KVMspace" > /tmp/kvmspace-noax.log 2>&1 &
+        pid=$!
+        sleep 12
+        echo "::group::app output"
+        cat /tmp/kvmspace-noax.log
+        echo "::endgroup::"
+        if ! grep -q "accessibility permission: not granted" /tmp/kvmspace-noax.log; then
+          echo "SKIP: this runner still gives the app Accessibility permission, the check could not run"
+          kill $pid 2> /dev/null || true
+          exit 0
+        fi
+        if kill -0 $pid 2> /dev/null; then
+          echo "PASS: without Accessibility permission the app stays open and asks for it"
+          kill $pid || true
+        else
+          code=0; wait $pid || code=$?
+          echo "FAIL: without Accessibility permission the app exited with code $code"
+          exit 1
+        fi

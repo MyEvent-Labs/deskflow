@@ -20,9 +20,14 @@
 
 #include <QApplication>
 #include <QCommandLineParser>
+#include <QDesktopServices>
 #include <QLocalSocket>
 #include <QMessageBox>
+#include <QProcess>
+#include <QPushButton>
 #include <QSharedMemory>
+#include <QTimer>
+#include <QUrl>
 
 #if defined(Q_OS_MACOS)
 #include <Carbon/Carbon.h>
@@ -40,7 +45,13 @@
 using namespace kvmspace::gui;
 
 #if defined(Q_OS_MACOS)
-bool checkMacAssistiveDevices();
+enum class AccessibilityChoice
+{
+  Granted,
+  Continue,
+  Quit
+};
+AccessibilityChoice requestMacAccessibility();
 #endif
 
 const static auto kHeader = QStringLiteral("%1: %2\n").arg(kAppName, kDisplayVersion);
@@ -117,6 +128,7 @@ int main(int argc, char *argv[])
       QMessageBox::information(nullptr, kAppName, QObject::tr("%1 is already running").arg(kAppName));
     }
     socket.disconnectFromServer();
+    qWarning("another copy of %s is already running, closing this one", kAppName);
     return s_exitDuplicate;
   }
 
@@ -148,12 +160,15 @@ int main(int argc, char *argv[])
         "Please drag %1 to the Applications folder, "
         "and open it from there."
     );
+    qWarning("started from a disk image (%s), closing", qUtf8Printable(app.applicationDirPath()));
     QMessageBox::information(nullptr, kAppName, msgBody.arg(kAppName));
-    return 1;
+    return s_exitFailed;
   }
 
-  if (!checkMacAssistiveDevices()) {
-    return 1;
+  // Never close without saying why: a missing permission is explained on screen
+  if (requestMacAccessibility() == AccessibilityChoice::Quit) {
+    qInfo("closing: accessibility permission was not granted and the user chose to quit");
+    return s_exitSuccess;
   }
 #endif
 
@@ -169,24 +184,110 @@ int main(int argc, char *argv[])
 }
 
 #if defined(Q_OS_MACOS)
-bool checkMacAssistiveDevices()
-{
-  // new in mavericks, applications are trusted individually
-  // with use of the accessibility api. this call will show a
-  // prompt which can show the security/privacy/accessibility
-  // tab, with a list of allowed applications. kvmspace should
-  // show up there automatically, but will be unchecked.
+namespace {
 
+const auto kAccessibilitySettingsUrl =
+    QStringLiteral("x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility");
+
+QString macBundleId()
+{
+  if (CFBundleRef bundle = CFBundleGetMainBundle()) {
+    if (CFStringRef id = CFBundleGetIdentifier(bundle))
+      return QString::fromCFString(id);
+  }
+  return QString::fromLatin1(kRevFqdnName);
+}
+
+// Adds the app to the Accessibility list in System Settings, macOS may also show its own prompt
+void registerForAccessibility()
+{
+  const void *keys[] = {kAXTrustedCheckOptionPrompt};
+  const void *values[] = {kCFBooleanTrue};
+  CFDictionaryRef options = CFDictionaryCreate(nullptr, keys, values, 1, nullptr, nullptr);
+  AXIsProcessTrustedWithOptions(options);
+  CFRelease(options);
+}
+
+void openAccessibilitySettings()
+{
+  registerForAccessibility();
+  if (!QDesktopServices::openUrl(QUrl(kAccessibilitySettingsUrl)))
+    qWarning("could not open the accessibility settings");
+}
+
+} // namespace
+
+AccessibilityChoice requestMacAccessibility()
+{
+  // macOS only lets an app control the pointer and keyboard once the user has
+  // allowed it under Privacy & Security > Accessibility. The permission is tied
+  // to the exact build, so it has to be given again after an update that is not
+  // signed with a Developer ID.
   if (AXIsProcessTrusted()) {
-    return true;
+    qInfo("accessibility permission: granted");
+    return AccessibilityChoice::Granted;
   }
 
-  const void *keys[] = {kAXTrustedCheckOptionPrompt};
-  const void *trueValue[] = {kCFBooleanTrue};
-  CFDictionaryRef options = CFDictionaryCreate(nullptr, keys, trueValue, 1, nullptr, nullptr);
+  qWarning(
+      "accessibility permission: not granted, asking for it (app id %s, path %s)", qUtf8Printable(macBundleId()),
+      qUtf8Printable(QCoreApplication::applicationFilePath())
+  );
 
-  bool result = AXIsProcessTrustedWithOptions(options);
-  CFRelease(options);
-  return result;
+  while (true) {
+    QMessageBox box;
+    box.setIcon(QMessageBox::Warning);
+    box.setWindowTitle(kAppName);
+    box.setText(QObject::tr("%1 needs Accessibility permission").arg(kAppName));
+    const QStringList lines = {
+        QObject::tr("macOS only lets %1 share the keyboard and mouse once you allow it.").arg(kAppName),
+        QString(),
+        QObject::tr("1. Choose Open Accessibility Settings."),
+        QObject::tr("2. Switch on %1 in the list. If it is not listed, add it with the + button.").arg(kAppName),
+        QObject::tr("3. Come back here. This message closes by itself when the permission is given."),
+        QString(),
+        QObject::tr("If %1 is already switched on, choose Reset Permission and switch it on again.").arg(kAppName)
+    };
+    box.setInformativeText(lines.join(QLatin1Char('\n')));
+    const auto *openButton = box.addButton(QObject::tr("Open Accessibility Settings"), QMessageBox::ActionRole);
+    const auto *resetButton = box.addButton(QObject::tr("Reset Permission"), QMessageBox::ActionRole);
+    const auto *continueButton = box.addButton(QObject::tr("Continue Without It"), QMessageBox::AcceptRole);
+    auto *quitButton = box.addButton(QObject::tr("Quit"), QMessageBox::RejectRole);
+    box.setEscapeButton(quitButton);
+
+    QTimer poll;
+    poll.setInterval(1000);
+    QObject::connect(&poll, &QTimer::timeout, &box, [&box] {
+      if (AXIsProcessTrusted())
+        box.done(0);
+    });
+    poll.start();
+    box.exec();
+    poll.stop();
+
+    if (AXIsProcessTrusted()) {
+      qInfo("accessibility permission: granted");
+      return AccessibilityChoice::Granted;
+    }
+
+    const auto *clicked = box.clickedButton();
+    if (clicked == openButton) {
+      qInfo("accessibility permission: opening system settings");
+      openAccessibilitySettings();
+    } else if (clicked == resetButton) {
+      const auto code = QProcess::execute(
+          QStringLiteral("/usr/bin/tccutil"), {QStringLiteral("reset"), QStringLiteral("Accessibility"), macBundleId()}
+      );
+      if (code == 0)
+        qInfo("accessibility permission: removed the old entry, asking again");
+      else
+        qWarning("accessibility permission: could not remove the old entry, tccutil returned %d", code);
+      openAccessibilitySettings();
+    } else if (clicked == continueButton) {
+      qWarning("accessibility permission: not granted, continuing without it, sharing will not work until it is given");
+      return AccessibilityChoice::Continue;
+    } else {
+      return AccessibilityChoice::Quit;
+    }
+  }
 }
 #endif
