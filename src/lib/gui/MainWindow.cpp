@@ -718,9 +718,17 @@ void MainWindow::serverConnectionConfigureClient(const QString &clientName)
 // End slots
 //////////////////////////////////////////////////////////////////////////////
 
-void MainWindow::open()
+void MainWindow::open(bool background)
 {
-  if (!Settings::value(Settings::Gui::Autohide).toBool())
+  // Only stay out of sight when the computer started the app, and only when the app
+  // is set up and its tray icon can be reached. A person who opens the app sees it.
+  const bool firstRun = !Settings::value(Settings::Gui::AutoUpdateCheck).isValid();
+  const bool needsSetup = ui->rbModeClient->isChecked() && ui->lineHostname->text().isEmpty();
+  const bool canHide = !firstRun && !needsSetup && QSystemTrayIcon::isSystemTrayAvailable();
+  const bool stayHidden = background && canHide && Settings::value(Settings::Gui::Autohide).toBool();
+  qInfo("starting %s", stayHidden ? "in the background" : "with the main window");
+
+  if (!stayHidden)
     showAndActivate();
   else if (kvmspace::platform::isMac())
     // macOS to call hide after this function ends

@@ -74,6 +74,7 @@ public:
   {
     inline static const auto Autohide = QStringLiteral("gui/autoHide");
     inline static const auto AutoStartCore = QStringLiteral("gui/startCoreWithGui");
+    inline static const auto StartAtLogin = QStringLiteral("gui/startAtLogin");
     inline static const auto AutoUpdateCheck = QStringLiteral("gui/enableUpdateCheck");
     inline static const auto UpdateCheckUrl = QStringLiteral("gui/updateCheckUrl");
     inline static const auto ColorScheme = QStringLiteral("gui/colorScheme");
@@ -305,6 +306,7 @@ private:
     , Log::GuiDebug
     , Gui::Autohide
     , Gui::AutoStartCore
+    , Gui::StartAtLogin
     , Gui::AutoUpdateCheck
     , Gui::UpdateCheckUrl
     , Gui::ColorScheme
@@ -341,8 +343,7 @@ private:
 
   // When checking the default values this list contains the ones that default to false.
   inline static const QStringList m_defaultFalseValues = {
-      Gui::Autohide
-    , Gui::AutoStartCore
+      Gui::AutoStartCore
     , Gui::ShownFirstConnectedMessage
     , Gui::ShownServerFirstStartMessage
     , Gui::ShowVersionInTitle
@@ -370,6 +371,8 @@ private:
   // When checking the default values this list contains the ones that default to true.
   inline static const QStringList m_defaultTrueValues = {
       Core::UseHooks
+    , Gui::Autohide
+    , Gui::StartAtLogin
     , Gui::CloseToTray
     , Gui::CloseReminder
     , Gui::LogExpanded

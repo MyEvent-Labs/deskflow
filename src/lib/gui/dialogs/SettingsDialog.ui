@@ -190,7 +190,7 @@
          <item row="0" column="0">
           <widget class="QLabel" name="label_3">
            <property name="text">
-            <string>When the application starts</string>
+            <string>When the computer starts the application</string>
            </property>
           </widget>
          </item>
@@ -207,7 +207,7 @@
             <item>
              <widget class="QRadioButton" name="rbAutoHide">
               <property name="text">
-               <string>Send to background</string>
+               <string>Stay in the background</string>
               </property>
              </widget>
             </item>
@@ -245,6 +245,13 @@
           </widget>
          </item>
         </layout>
+       </item>
+       <item>
+        <widget class="QCheckBox" name="cbStartAtLogin">
+         <property name="text">
+          <string>Start when I sign in to this computer</string>
+         </property>
+        </widget>
        </item>
        <item>
         <widget class="QCheckBox" name="cbShowVersion">

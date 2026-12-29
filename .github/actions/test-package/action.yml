@@ -148,6 +148,40 @@ runs:
           exit 1
         fi
 
+    # The app adds itself to the things that start when the user signs in
+    - name: macOS start at sign in test
+      if: ${{ runner.os == 'macOS' }}
+      shell: bash
+      run: |
+        mkdir -p "$HOME/Applications"
+        rm -rf "$HOME/Applications/KVMspace.app"
+        cp -R /tmp/kvmspace-app/KVMspace.app "$HOME/Applications/"
+        plist="$HOME/Library/LaunchAgents/io.myeventlabs.kvmspace.login.plist"
+        rm -f "$plist"
+        "$HOME/Applications/KVMspace.app/Contents/MacOS/KVMspace" --background > /tmp/kvmspace-login.log 2>&1 &
+        pid=$!
+        sleep 10
+        alive=0; kill -0 $pid 2> /dev/null && alive=1
+        kill $pid 2> /dev/null || true
+        echo "::group::app output"
+        cat /tmp/kvmspace-login.log
+        echo "::endgroup::"
+        if [ $alive -ne 1 ]; then
+          echo "FAIL: the app did not stay running when started with --background"
+          exit 1
+        fi
+        if [ ! -f "$plist" ]; then
+          echo "FAIL: no sign in entry was written at $plist"
+          exit 1
+        fi
+        cat "$plist"
+        plutil -lint "$plist"
+        grep -q -- "--background" "$plist" || { echo "FAIL: the sign in entry does not start the app in the background"; exit 1; }
+        grep -q "$HOME/Applications/KVMspace.app/Contents/MacOS/KVMspace" "$plist" || { echo "FAIL: the sign in entry points at the wrong app"; exit 1; }
+        echo "PASS: the app registered itself to start at sign in"
+        rm -f "$plist"
+        rm -rf "$HOME/Applications/KVMspace.app"
+
     # A Mac that has not given Accessibility permission must get an explanation
     # on screen, the app must not close by itself. Runs last, it removes the permission.
     - name: macOS launch test without Accessibility permission

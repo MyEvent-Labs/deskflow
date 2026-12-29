@@ -66,7 +66,8 @@ public:
   {
     return m_coreProcess.mode();
   }
-  void open();
+  //! @param background true when the app was started by the computer at sign in
+  void open(bool background = false);
   ServerConfig &serverConfig()
   {
     return m_serverConfig;
